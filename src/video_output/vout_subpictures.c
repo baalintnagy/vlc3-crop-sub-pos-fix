@@ -1228,6 +1228,8 @@ static subpicture_t *SpuRenderSubpictures(spu_t *spu,
                 continue;
 
             subpicture_t forced_subpic = *subpic;
+            const int original_region_x = region->i_x;
+            const int original_region_y = region->i_y;
             struct subtitle_position_cache *cached =
                 SubtitlePositionsFind(sys, subpic, region, fmt_dst);
             if (cached != NULL)
@@ -1243,6 +1245,9 @@ static subpicture_t *SpuRenderSubpictures(spu_t *spu,
                             chroma_list, fmt_dst,
                             subtitle_area, subtitle_area_count,
                             subpic->b_subtitle ? render_subtitle_date : render_osd_date);
+
+            region->i_x = original_region_x;
+            region->i_y = original_region_y;
             if (*output_last_ptr)
                 output_last_ptr = &(*output_last_ptr)->p_next;
 
