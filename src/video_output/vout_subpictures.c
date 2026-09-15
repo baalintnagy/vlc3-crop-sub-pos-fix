@@ -1248,6 +1248,19 @@ static subpicture_t *SpuRenderSubpictures(spu_t *spu,
 
             region->i_x = original_region_x;
             region->i_y = original_region_y;
+            if (*output_last_ptr != NULL && subpic->b_subtitle &&
+                !subpic->b_absolute &&
+                !(region->i_align & (SUBPICTURE_ALIGN_LEFT |
+                                     SUBPICTURE_ALIGN_RIGHT)))
+            {
+                subpicture_region_t *rendered = *output_last_ptr;
+                const int centered_x = __MAX(0,
+                    ((int)fmt_dst->i_visible_width -
+                     (int)rendered->fmt.i_visible_width) / 2);
+
+                rendered->i_x = centered_x;
+                area.x = spu_invscale_w(centered_x, scale);
+            }
             if (*output_last_ptr)
                 output_last_ptr = &(*output_last_ptr)->p_next;
 
