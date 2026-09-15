@@ -61,6 +61,22 @@ typedef struct {
     spu_heap_entry_t entry[VOUT_MAX_SUBPICTURES];
 } spu_heap_t;
 
+struct subtitle_position_cache
+{
+    const subpicture_region_t *region;
+    unsigned dst_width;
+    unsigned dst_height;
+    unsigned dst_visible_width;
+    unsigned dst_visible_height;
+    unsigned dst_x_offset;
+    unsigned dst_y_offset;
+    unsigned dst_sar_num;
+    unsigned dst_sar_den;
+    int x;
+    int y;
+    bool active;
+};
+
 struct spu_private_t {
     vlc_mutex_t  lock;            /* lock to protect all followings fields */
     vlc_object_t *input;
@@ -80,6 +96,9 @@ struct spu_private_t {
     } crop;                                                  /**< cropping */
 
     int     margin;                    /**< force position of a subpicture */
+    struct subtitle_position_cache *subtitle_positions;
+    size_t subtitle_positions_count;
+    size_t subtitle_positions_capacity;
     bool    force_palette;                /**< force palette of subpicture */
     uint8_t palette[4][4];                             /**< forced palette */
 
@@ -445,6 +464,97 @@ static void SpuAreaFitInside(spu_area_t *area, const spu_area_t *boundary)
         a.y = 0;
 
     *area = spu_area_unscaled(a, area->scale);
+}
+
+static void SubtitlePositionsStartUpdate(spu_private_t *sys)
+{
+    for (size_t i = 0; i < sys->subtitle_positions_count; ++i)
+        sys->subtitle_positions[i].active = false;
+}
+
+static struct subtitle_position_cache *
+SubtitlePositionsFind(spu_private_t *sys, const subpicture_t *subpic,
+                      const subpicture_region_t *region,
+                      const video_format_t *fmt_dst)
+{
+    if (!subpic->b_subtitle || subpic->b_absolute)
+        return NULL;
+
+    for (size_t i = 0; i < sys->subtitle_positions_count; ++i)
+    {
+        struct subtitle_position_cache *position =
+            &sys->subtitle_positions[i];
+        if (position->region == region &&
+            position->dst_width == fmt_dst->i_width &&
+            position->dst_height == fmt_dst->i_height &&
+            position->dst_visible_width == fmt_dst->i_visible_width &&
+            position->dst_visible_height == fmt_dst->i_visible_height &&
+            position->dst_x_offset == fmt_dst->i_x_offset &&
+            position->dst_y_offset == fmt_dst->i_y_offset &&
+            position->dst_sar_num == fmt_dst->i_sar_num &&
+            position->dst_sar_den == fmt_dst->i_sar_den)
+            return position;
+    }
+    return NULL;
+}
+
+static void SubtitlePositionsAdd(spu_private_t *sys,
+                                 const subpicture_t *subpic,
+                                 const subpicture_region_t *region,
+                                 const spu_area_t *area,
+                                 const video_format_t *fmt_dst)
+{
+    if (!subpic->b_subtitle || subpic->b_absolute ||
+        area->width <= 0 || area->height <= 0)
+        return;
+
+    struct subtitle_position_cache *position =
+        SubtitlePositionsFind(sys, subpic, region, fmt_dst);
+    if (position == NULL)
+    {
+        if (sys->subtitle_positions_count == sys->subtitle_positions_capacity)
+        {
+            const size_t capacity = sys->subtitle_positions_capacity == 0
+                                  ? 16 : sys->subtitle_positions_capacity * 2;
+            if (capacity < sys->subtitle_positions_capacity ||
+                capacity > SIZE_MAX / sizeof(*sys->subtitle_positions))
+                return;
+            void *entries = realloc(sys->subtitle_positions,
+                                    capacity * sizeof(*sys->subtitle_positions));
+            if (entries == NULL)
+                return;
+            sys->subtitle_positions = entries;
+            sys->subtitle_positions_capacity = capacity;
+        }
+        position = &sys->subtitle_positions[sys->subtitle_positions_count++];
+    }
+
+    position->region = region;
+    position->dst_width = fmt_dst->i_width;
+    position->dst_height = fmt_dst->i_height;
+    position->dst_visible_width = fmt_dst->i_visible_width;
+    position->dst_visible_height = fmt_dst->i_visible_height;
+    position->dst_x_offset = fmt_dst->i_x_offset;
+    position->dst_y_offset = fmt_dst->i_y_offset;
+    position->dst_sar_num = fmt_dst->i_sar_num;
+    position->dst_sar_den = fmt_dst->i_sar_den;
+    position->x = area->x;
+    position->y = area->y;
+    position->active = true;
+}
+
+static void SubtitlePositionsFinishUpdate(spu_private_t *sys)
+{
+    size_t write = 0;
+    for (size_t read = 0; read < sys->subtitle_positions_count; ++read)
+    {
+        if (!sys->subtitle_positions[read].active)
+            continue;
+        if (write != read)
+            sys->subtitle_positions[write] = sys->subtitle_positions[read];
+        ++write;
+    }
+    sys->subtitle_positions_count = write;
 }
 
 /**
@@ -1027,8 +1137,10 @@ static subpicture_t *SpuRenderSubpictures(spu_t *spu,
             subtitle_region_count += count;
         region_count += count;
     }
-    if (region_count <= 0)
+    if (region_count <= 0) {
+        sys->subtitle_positions_count = 0;
         return NULL;
+    }
 
     /* Create the output subpicture */
     subpicture_t *output = subpicture_New(NULL);
@@ -1048,6 +1160,8 @@ static subpicture_t *SpuRenderSubpictures(spu_t *spu,
     subtitle_area = subtitle_area_buffer;
     if (subtitle_region_count > sizeof(subtitle_area_buffer)/sizeof(*subtitle_area_buffer))
         subtitle_area = calloc(subtitle_region_count, sizeof(*subtitle_area));
+
+    SubtitlePositionsStartUpdate(sys);
 
     /* Process all subpictures and regions (in the right order) */
     for (unsigned int index = 0; index < i_subpicture; index++) {
@@ -1113,9 +1227,19 @@ static subpicture_t *SpuRenderSubpictures(spu_t *spu,
             if (scale.w <= 0 || scale.h <= 0)
                 continue;
 
+            subpicture_t forced_subpic = *subpic;
+            struct subtitle_position_cache *cached =
+                SubtitlePositionsFind(sys, subpic, region, fmt_dst);
+            if (cached != NULL)
+            {
+                region->i_x = cached->x;
+                region->i_y = cached->y;
+                forced_subpic.b_absolute = true;
+            }
+
             /* */
             SpuRenderRegion(spu, output_last_ptr, &area,
-                            subpic, region, scale,
+                            &forced_subpic, region, scale,
                             chroma_list, fmt_dst,
                             subtitle_area, subtitle_area_count,
                             subpic->b_subtitle ? render_subtitle_date : render_osd_date);
@@ -1124,21 +1248,18 @@ static subpicture_t *SpuRenderSubpictures(spu_t *spu,
 
             if (subpic->b_subtitle) {
                 area = spu_area_unscaled(area, scale);
-                if (!subpic->b_absolute && area.width > 0 && area.height > 0) {
-                    region->i_x = area.x;
-                    region->i_y = area.y;
-                }
                 if (subtitle_area)
                     subtitle_area[subtitle_area_count++] = area;
+                SubtitlePositionsAdd(sys, subpic, region, &area, fmt_dst);
             }
         }
-        if (subpic->b_subtitle && subpic->p_region)
-            subpic->b_absolute = true;
     }
 
     /* */
     if (subtitle_area != subtitle_area_buffer)
         free(subtitle_area);
+
+    SubtitlePositionsFinishUpdate(sys);
 
     return output;
 }
@@ -1312,6 +1433,9 @@ spu_t *spu_Create(vlc_object_t *object, vout_thread_t *vout)
     sys->scale_yuvp = NULL;
 
     sys->margin = var_InheritInteger(spu, "sub-margin");
+    sys->subtitle_positions = NULL;
+    sys->subtitle_positions_count = 0;
+    sys->subtitle_positions_capacity = 0;
 
     /* Register the default subpicture channel */
     sys->channel = VOUT_SPU_CHANNEL_AVAIL_FIRST;
@@ -1360,6 +1484,8 @@ void spu_Destroy(spu_t *spu)
 
     if (sys->scale)
         FilterRelease(sys->scale);
+
+    free(sys->subtitle_positions);
 
     filter_chain_ForEach(sys->source_chain, SubSourceClean, spu);
     if (sys->vout)
@@ -1717,4 +1843,3 @@ void spu_ChangeMargin(spu_t *spu, int margin)
     sys->margin = margin;
     vlc_mutex_unlock(&sys->lock);
 }
-
