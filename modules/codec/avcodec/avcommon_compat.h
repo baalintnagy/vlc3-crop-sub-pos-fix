@@ -150,6 +150,11 @@
 # define AVPROFILE(prof) (FF_PROFILE_##prof)
 #endif
 
+#ifndef FF_PROFILE_AV1_MAIN
+# define FF_PROFILE_AV1_MAIN 0
+# define FF_PROFILE_AV1_HIGH 1
+#endif
+
 #if LIBAVCODEC_VERSION_CHECK(60,26,100)
 # define AVLEVEL(prof) (AV_LEVEL_##prof)
 #else
