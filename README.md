@@ -1,6 +1,6 @@
 # VLC 3 crop/subtitle position fix
 
-This repository contains a focused, unofficial backport for VLC 3.0.23 on
+This repository contains a focused, unofficial backport for VLC 3.0.24 on
 Windows. It addresses center-aligned text subtitles moving to the left when a
 video is cropped to a wider aspect ratio, such as 2.39:1.
 
@@ -19,7 +19,8 @@ their final rendered width and the actual visible output width.
 This is a portable build; it does not install over the official VLC package.
 
 1. Open the repository's **Releases** page.
-2. Download `vlc-3.0.23-crop-subtitle-fix-win64-v3.zip` from the latest release.
+2. Use `vlc-3.0.24-crop-subtitle-fix-win64.zip` from the local build artifacts
+   or download the matching package from Releases when published.
 3. Close other VLC 3 or VLC 4 windows while testing, so the media is not handed
    to an already-running VLC process.
 4. Extract the complete ZIP to a new folder. Do not run VLC from inside the
@@ -32,15 +33,18 @@ To create a shortcut that always starts this build as a separate VLC process,
 set the shortcut target to:
 
 ```text
-"C:\path\to\vlc-3.0.23-crop-subtitle-fix-win64-v3\vlc.exe" --no-one-instance --no-one-instance-when-started-from-file
+"C:\path\to\vlc-3.0.24-crop-subtitle-fix-win64\vlc.exe" --no-one-instance --no-one-instance-when-started-from-file
 ```
 
-The executable is not code-signed. Windows may therefore show a SmartScreen
+The rebuilt core DLL is not code-signed. Windows may therefore show a SmartScreen
 warning. Verify the release checksum before running it.
 
 ## What changed
 
-The branch is based on the upstream VLC `3.0.23` tag. The functional changes
+The branch is based on the upstream VLC `3.0.24` tag at commit
+`6de05adcbaf2e8b85fe86aad4169393098628119`. The patch series was carried
+forward from our VLC 3.0.23 branch without conflicts; upstream did not change
+either patched source file between these release tags. The functional changes
 are intentionally contained in a small commit series:
 
 - Preserve relative subtitle placement instead of permanently converting the
@@ -57,24 +61,36 @@ The primary implementation is in
 
 ## Validation performed
 
-- Focused native compilation of `vout_subpictures.c`.
-- Windows x86-64 cross-compilation and relinking of `libvlccore.dll`.
-- Portable package based on the complete official VLC 3.0.23 Windows archive.
-- Plugin-cache generation and PE x86-64 validation.
-- Automated playback-path test with a 3840x2160 HEVC Main 10 Matroska file
-  containing embedded UTF-8 SubRip subtitles, including a 2.39:1 crop.
-- Verified selection of VLC's native Matroska demuxer, `subsdec`, and FreeType
-  text renderer.
+- All five commits from the VLC 3.0.23 branch applied cleanly to the upstream
+  VLC 3.0.24 release tag; `git range-diff` confirms the series is unchanged.
+- Native compilation of `src/video_output/vout_subpictures.c` and Windows
+  x86-64 compilation and linking of the complete patched core.
+- Portable package assembled from the official VLC 3.0.24 Windows archive,
+  verified against VideoLAN's published SHA-256 checksum.
+- Plugin-cache generation and playback with the official Matroska demuxer,
+  subtitle decoder, FreeType renderer, and video blending plugin.
+- Rendered-frame tests using embedded UTF-8 SubRip subtitles in 1920x1080
+  H.264 and 3840x2160 HEVC Main 10 video. Tests change to a 2.39:1 crop during
+  playback, after the subtitle has already appeared.
+- Subtitle center error at a 1920-pixel output width: 1.5 pixels without a
+  crop, 1.5 pixels with cropped H.264, and 1 pixel with cropped HEVC Main 10.
+  The official 3.0.24 core places the same cropped H.264 subtitle 255.5 pixels
+  left of center. The previous 3.0.23 patched build is within 1.5 pixels.
 
-The automated test verifies decoding and rendering paths but cannot judge the
-subtitle visually. Treat the first release as a test build until the centering
-has been confirmed independently with affected media.
+The portable build retains stream output, VLM, character conversion through
+libiconv 1.17, and update checking through VLC 3.0.24's pinned libgcrypt 1.12.2
+and libgpg-error 1.61 dependencies. It uses the official 3.0.24 plugin set;
+only `libvlccore.dll` and the regenerated plugin cache are replaced.
+
+These synthetic tests exercise subtitle rendering and centering. Playback
+with affected real-world media and the normal Windows display outputs still
+needs manual confirmation.
 
 ## Scope and limitations
 
 - The targeted correction applies to relative, horizontally center-aligned
   subtitle regions. It is not a general backport of VLC 4's subpicture system.
-- The published Windows package is an unofficial community build and is not
+- The Windows package is an unofficial community build and is not
   supported by VideoLAN.
 - VLC 3 is an older maintenance line. Consider the security implications before
   opening untrusted media or network streams.
@@ -91,10 +107,11 @@ environment using MinGW-w64 and VLC contrib packages. See the upstream files:
 - `extras/package/win32/build.sh`
 - `extras/package/win32/configure.sh`
 
-For reproducible end-user distribution, start with the official VLC 3.0.23
+For end-user distribution, start with the official VLC 3.0.24
 Windows portable archive and replace only `libvlccore.dll` with the stripped
-DLL produced from this branch. Retain the official archive's complete plugin
-set, especially the native Matroska demuxer. Regenerate `plugins/plugins.dat`
+DLL produced from this branch. The core requires libiconv for text conversion;
+retain libgcrypt and libgpg-error when enabling update checking. Retain the
+official archive's complete plugin set, especially the native Matroska demuxer. Regenerate `plugins/plugins.dat`
 with `vlc-cache-gen.exe` after changing plugins.
 
 ## License and upstream
