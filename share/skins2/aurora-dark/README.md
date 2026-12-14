@@ -1,6 +1,6 @@
 > Historical bitmap-skin prototype. It is not included in or selected by the
-> current native-dark test package. Its separate controls do not provide the
-> native Qt toolbar editor. See the repository README for the current test.
+> current native-dark release package. Its separate controls do not provide the
+> native Qt toolbar editor. See the repository README for the current release.
 
 # Aurora Dark for VLC 3.0.24
 

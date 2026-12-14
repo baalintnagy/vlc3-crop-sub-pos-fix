@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [string]$PackageDirectory=$PSScriptRoot,
-    [string]$DeploymentPath=(Join-Path $env:LOCALAPPDATA 'Programs\VLC-3.0.24-CropFix-NativeDark-Test'),
+    [string]$DeploymentPath=(Join-Path $env:LOCALAPPDATA 'Programs\VLC-3.0.24-CropFix'),
     [string]$SettingsSource=''
 )
 $ErrorActionPreference='Stop'
@@ -11,7 +11,7 @@ foreach ($file in @('vlc.exe','libvlccore.dll','plugins\gui\libqt_plugin.dll')) 
     if (!(Test-Path -LiteralPath (Join-Path $PackageDirectory $file))) {throw "Missing package file: $file. Extract the complete ZIP first."}
 }
 if (@(Get-Process -Name vlc -ErrorAction SilentlyContinue|Where-Object {$_.Path -eq (Join-Path $DeploymentPath 'vlc.exe')}).Count) {
-    throw 'Close this native-dark test deployment before updating it. Other VLC installations can stay open.'
+    throw 'Close this VLC deployment before updating it. Other VLC installations can stay open.'
 }
 if ($PackageDirectory -ne $DeploymentPath) {
     New-Item -ItemType Directory -Force $DeploymentPath|Out-Null
@@ -41,7 +41,7 @@ if (!$hasProfile) {
         if (Test-Path -LiteralPath $candidate) {Copy-Item -LiteralPath $candidate -Destination $qtConfig;break}
     }
 }
-$content=if (Test-Path -LiteralPath $config) {[IO.File]::ReadAllText($config)} else {"# Native Qt dark test preferences.`n"}
+$content=if (Test-Path -LiteralPath $config) {[IO.File]::ReadAllText($config)} else {"# Native Qt dark preferences.`n"}
 function Set-VlcPreference([string]$text,[string]$key,[string]$value) {
     $pattern='(?m)^#?'+[regex]::Escape($key)+'=[^\r\n]*'
     $replacement=$key+'='+$value
@@ -91,7 +91,7 @@ foreach ($directory in @($desktop,$startMenu)) {
         $shortcut.Arguments='--intf=qt --qt-dark-palette --no-one-instance --no-one-instance-when-started-from-file'
         $shortcut.WorkingDirectory=$DeploymentPath
         $shortcut.IconLocation=$shortcut.TargetPath+',0'
-        $shortcut.Description='LOCAL TEST: native VLC Qt/Fusion dark interface and fully customizable fullscreen toolbar'
+        $shortcut.Description='VLC 3.0.24 crop subtitle fix - native Qt/Fusion dark interface and customizable fullscreen toolbar'
         $shortcut.Save()
     }
 }
