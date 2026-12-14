@@ -178,7 +178,16 @@ void Win32Window::show() const
                               SWP_NOMOVE | SWP_NOSIZE );
     }
 
-    ShowWindow( m_hWnd, SW_SHOW );
+    if( m_type == GenericWindow::FscWindow )
+    {
+        // The video host is topmost. Keep its toolbar above the renderer,
+        // without taking keyboard focus whenever video motion reveals it.
+        SetWindowPos(m_hWnd, HWND_TOPMOST, 0, 0, 0, 0,
+                     SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        ShowWindow(m_hWnd, SW_SHOWNOACTIVATE);
+    }
+    else
+        ShowWindow( m_hWnd, SW_SHOW );
 }
 
 

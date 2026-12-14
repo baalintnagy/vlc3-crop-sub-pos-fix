@@ -25,6 +25,7 @@
 #define FSC_WINDOW_HPP
 
 #include "../src/top_window.hpp"
+#include "fsc_interaction.hpp"
 #include "../commands/cmd_generic.hpp"
 
 class OSTimer;
@@ -41,6 +42,8 @@ public:
 
     virtual void processEvent( EvtLeave &rEvtLeave );
     virtual void processEvent( EvtMotion &rEvtMotion );
+    virtual void processEvent( EvtMouse &rEvtMouse );
+    void toggleDocked();
 
     /// Method called when fullscreen indicator changes
     virtual void onUpdate( Subject<VarBool> &rVariable , void* );
@@ -71,6 +74,12 @@ private:
     int m_delay;
     /// activation set by user
     bool m_enabled;
+    FscInteraction m_interaction;
+    bool m_docked;
+    int m_screenX, m_screenY, m_screenWidth, m_screenHeight;
+    int m_compactWidth;
+    void pauseFade();
+    void restartFade();
 
     /// Callback for the timer
     DEFINE_CALLBACK( FscWindow, FscHide )

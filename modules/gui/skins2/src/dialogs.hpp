@@ -79,6 +79,7 @@ public:
 
     /// Show the Preferences dialog
     void showPrefs();
+    void showExtended();
 
     /// Show the FileInfo dialog
     void showFileInfo();

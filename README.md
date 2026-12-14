@@ -52,6 +52,8 @@ After extracting the complete ZIP, run `Install-Desktop.ps1` to copy the build
 into `%LOCALAPPDATA%\Programs\VLC-3.0.24-CropFix` and create Desktop and Start
 menu shortcuts for both interfaces. Settings are isolated in the deployment's
 `portable` folder. Existing portable settings are retained on updates. The
+installer also imports your saved Qt fullscreen toolbar into Aurora Dark.
+Run `Sync-AuroraToolbar.ps1` with VLC closed to reimport later changes. The
 script does not change file associations or Defender settings.
 
 Aurora Dark is also available as the standalone `aurora-dark.vlt` release
@@ -101,7 +103,9 @@ The primary implementation is in
 The portable build retains stream output, VLM, character conversion through
 libiconv 1.17, and update checking through VLC 3.0.24's pinned libgcrypt 1.12.2
 and libgpg-error 1.61 dependencies. It uses the official 3.0.24 plugin set;
-only `libvlccore.dll` and the regenerated plugin cache are replaced.
+`libvlccore.dll`, `plugins/gui/libskins2_plugin.dll`, and the regenerated
+plugin cache are replaced. The skin plugin includes corrected fullscreen
+interaction/stacking and the commands required by customized toolbars.
 
 These synthetic tests exercise subtitle rendering and centering. Aurora Dark
 also passed an unattended Direct3D11 playback test on Windows. Interactive

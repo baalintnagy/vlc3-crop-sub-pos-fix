@@ -301,6 +301,12 @@ void Dialogs::showMessages()
 }
 
 
+void Dialogs::showExtended()
+{
+    if(m_pProvider && m_pProvider->pf_show_dialog)
+        m_pProvider->pf_show_dialog(m_pProvider, INTF_DIALOG_EXTENDED, 0, NULL);
+}
+
 void Dialogs::showPrefs()
 {
     if( m_pProvider && m_pProvider->pf_show_dialog )

@@ -7,6 +7,8 @@ Artwork and this generator use VLC's GPL-2.0-or-later license.
 import argparse
 import math
 import zipfile
+import json
+import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -14,7 +16,15 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--source-root', type=Path, default=Path(__file__).resolve().parents[3])
 parser.add_argument('--output-dir', type=Path, required=True)
+parser.add_argument('--qt-settings', type=Path, help='Import the saved MainWindow/FSCtoolbar layout')
 args = parser.parse_args()
+fullscreen_toolbar = '0-2;64;3;1;4;64;37;9-5;64-4;42-5;11-4;64-4;64;10-4;38;64;8;65;25;35-4;34;42-5;'
+if args.qt_settings:
+    settings = args.qt_settings.read_text(encoding='utf-8-sig')
+    match = re.search(r'^FSCtoolbar=(.*)$',settings,re.M)
+    if not match:
+        raise ValueError('No saved FSCtoolbar setting found')
+    fullscreen_toolbar = match.group(1).strip().strip('"')
 root = args.source_root.resolve()
 out = args.output_dir.resolve()
 assets = root / 'share/skins2/aurora-dark'
@@ -105,7 +115,7 @@ def button_assets(name, kind=None, label=None, width=44, height=44, primary=Fals
         bg='#4d3025' if primary else '#1a2433'
         if state=='down': bg='#47382b' if primary else '#203e4a'
         if label:
-            if hot: rounded(d,(3,3,width-3,height-3),bg,5,accent)
+            rounded(d,(3,3,width-3,height-3),bg if hot else '#151c27',5,accent if hot else '#273142')
             text(d,(width/2,height/2),label,12,color)
         else:
             rounded(d,(5,5,width-5,height-5),bg if hot or primary or active else '#151c27',9,
@@ -151,6 +161,8 @@ for name in ['play','pause','previous','next','stop','open','playlist','settings
     button_assets(name,name,primary=name in ['play','pause'])
 for name in ['shuffle','repeat','playlist']:
     button_assets(name+'_active',name,active=True)
+for name,title,width in [('snapshot','Shot',48),('record','REC',48),('frame','Step',48),('speed','Speed',96),('teletext','TXT',48),('dock','Dock',48),('slower','Slow',48),('faster','Fast',48),('back','-10s',48),('forward','+10s',48),('info','Info',48),('menu','Menu',48),('dvdprev','|<',44),('dvdmenu','DVD',48),('dvdnext','>|',44)]:
+    button_assets(name,label=(' ' if name=='speed' else title),width=width)
 for name in ['close','minimize','maximize']:
     button_assets(name,name,width=40,height=30)
 for state in ['up','over','down']:
@@ -174,7 +186,7 @@ for name,items in menus.items():
         ET.SubElement(popup,'MenuSeparator') if action is None else ET.SubElement(popup,'MenuItem',label=title,action=action)
 
 window=ET.SubElement(theme,'Window',id='main',x='150',y='100',dragdrop='true',playondrop='true')
-layout=ET.SubElement(window,'Layout',id='mainLayout',width=str(W),height=str(H),minwidth='900',minheight='600')
+layout=ET.SubElement(window,'Layout',id='mainLayout',width=str(W),height=str(H),minwidth='900',minheight='600',maxwidth='16384',maxheight='16384')
 image(layout,'titlebar',0,0,W,34,resize='scale',rightbottom='righttop',action='move',action2='main.maximize()')
 image(layout,'menubar',0,34,W,30,resize='scale',rightbottom='righttop')
 image(layout,'stage',0,64,W,528,resize='scale',rightbottom='rightbottom',action='move',action2='vlc.fullscreen()')
@@ -200,7 +212,7 @@ label(layout,'$D',1010,607,70,color=MUTED,alignment='right',lefttop='rightbottom
 image(layout,'track',100,615,900,4,resize='scale',lefttop='leftbottom',rightbottom='rightbottom')
 ET.SubElement(layout,'Slider',id='seek',x='100',y='609',points='(0,8),(900,8)',up='knob_up',over='knob_over',down='knob_down',value='time',tooltiptext='$T / $D',lefttop='leftbottom',rightbottom='rightbottom')
 toggle(layout,'play','pause',14,643,'vlc.isPlaying','vlc.play()','vlc.pause()','Play / pause',lefttop='leftbottom',rightbottom='leftbottom')
-for name,x,action in [('previous',64,'playlist.previous()'),('stop',108,'vlc.stop()'),('next',152,'playlist.next()'),('fullscreen',210,'vlc.fullscreen()'),('playlist',254,'queue.show()'),('settings',298,'dialogs.prefs()'),('open',342,'dialogs.fileSimple()')]:
+for name,x,action in [('previous',64,'playlist.previous()'),('stop',108,'vlc.stop()'),('next',152,'playlist.next()'),('fullscreen',210,'vlc.fullscreen()'),('playlist',254,'queue.show()'),('settings',298,'dialogs.extended()'),('open',342,'dialogs.fileSimple()')]:
     button(layout,name,x,643,action,name.title(),lefttop='leftbottom',rightbottom='leftbottom')
 toggle(layout,'repeat','repeat_active',400,643,'playlist.isLoop','playlist.setLoop(true)','playlist.setLoop(false)','Repeat playlist',lefttop='leftbottom',rightbottom='leftbottom')
 toggle(layout,'shuffle','shuffle_active',444,643,'playlist.isRandom','playlist.setRandom(true)','playlist.setRandom(false)','Shuffle',lefttop='leftbottom',rightbottom='leftbottom')
@@ -223,19 +235,88 @@ button(ql,'open',12,446,'playlist.add()','Add media')
 button(ql,'play',62,446,'vlc.play()','Play selected item')
 label(ql,'Double-click a track to play',126,463,340,'small',MUTED)
 
-# Skins2 recognises this window ID and reveals it for fullscreen playback.
-im,d=canvas(650,90);rounded(d,(0,0,649,89),'#151c27',10,'#34475a');save('fullbg',im)
-full=ET.SubElement(theme,'Window',id='fullscreenController',visible='false',position='South',ymargin='3%')
-fl=ET.SubElement(full,'Layout',id='fullLayout',width='650',height='90')
-image(fl,'fullbg',0,0,650,90)
-image(fl,'track',20,19,610,4,resize='scale')
-ET.SubElement(fl,'Slider',x='20',y='13',points='(0,8),(610,8)',up='knob_up',over='knob_over',down='knob_down',value='time')
-toggle(fl,'play','pause',18,36,'vlc.isPlaying','vlc.play()','vlc.pause()','Play / pause')
-button(fl,'previous',70,36,'playlist.previous()','Previous')
-button(fl,'next',114,36,'playlist.next()','Next')
-label(fl,'$T / $D',184,54,300,color=FG)
-button(fl,'volume',542,36,'vlc.mute()','Mute')
-button(fl,'fullscreen',590,36,'vlc.fullscreen()','Exit fullscreen')
+# Share declarative templates with the PowerShell installer. It imports the
+# toolbar setting without needing Python or copying any playback history.
+templates = {}
+def toolbar_template(number,width,builder):
+    holder=ET.Element('Group',id='template')
+    builder(holder)
+    templates[str(number)]={'width':width,'controls':[ET.tostring(child,encoding='unicode') for child in holder]}
+def toolbar_button(number,name,width,action,tip):
+    toolbar_template(number,width,lambda holder: button(holder,name,0,0,action,tip))
+toolbar_template(0,44,lambda holder: toggle(holder,'play','pause',0,0,'vlc.isPlaying','vlc.play()','vlc.pause()','Play / pause'))
+for number,name,width,action,tip in [
+    (1,'stop',44,'vlc.stop()','Stop'),(2,'open',44,'dialogs.fileSimple()','Open media'),
+    (3,'previous',44,'playlist.previous()','Previous'),(4,'next',44,'playlist.next()','Next'),
+    (5,'slower',48,'vlc.slower()','Slower'),(6,'faster',48,'vlc.faster()','Faster'),
+    (7,'fullscreen',44,'vlc.fullscreen()','Fullscreen'),(8,'fullscreen',44,'vlc.fullscreen()','Exit fullscreen'),
+    (9,'settings',44,'dialogs.extended()','Effects and filters'),(10,'playlist',44,'queue.show()','Playlist'),
+    (11,'snapshot',48,'vlc.snapshot()','Take snapshot'),(12,'record',48,'vlc.toggleRecord()','Record'),
+    (14,'frame',48,'vlc.nextFrame()','Next video frame'),(16,'back',48,'vlc.action(jump-short)','Jump backward'),
+    (17,'forward',48,'vlc.action(jump+short)','Jump forward'),(18,'close',40,'vlc.quit()','Quit'),
+    (19,'shuffle',44,'vlc.action(random)','Shuffle'),(20,'repeat',44,'vlc.action(loop)','Repeat'),
+    (21,'info',48,'dialogs.fileInfo()','Media information'),(22,'previous',44,'playlist.previous()','Previous media'),
+    (23,'next',44,'playlist.next()','Next media'),(25,'dock',48,'fullscreenController.toggleDocked()','Dock / undock toolbar')]:
+    toolbar_button(number,name,width,action,tip)
+def volume_template(holder):
+    toggle(holder,'volume','mute',0,0,'vlc.isMute','vlc.mute()','vlc.mute()','Mute / unmute')
+    image(holder,'track',48,22,106,4,resize='scale')
+    ET.SubElement(holder,'Slider',x='48',y='16',points='(0,8),(106,8)',up='knob_up',over='knob_over',down='knob_down',value='volume',tooltiptext='Volume: $V%')
+    label(holder,'$V%',166,17,50,color=MUTED,focus='false')
+toolbar_template(35,220,volume_template)
+toolbar_template(36,220,volume_template)
+toolbar_template(34,116,lambda holder: label(holder,'$T / $D',0,17,116,color=FG,focus='false'))
+toolbar_template(43,70,lambda holder: label(holder,'$T',0,17,70,color=FG,focus='false'))
+toolbar_template(44,70,lambda holder: label(holder,'$L',0,17,70,color=FG,focus='false'))
+speedmenu=ET.SubElement(theme,'PopupMenu',id='speedMenu')
+for title,action in [('Slower (fine)','vlc.action(rate-slower-fine)'),('Slower','vlc.slower()'),('Normal speed (1x)','vlc.action(rate-normal)'),('Faster','vlc.faster()'),('Faster (fine)','vlc.action(rate-faster-fine)')]:
+    ET.SubElement(speedmenu,'MenuItem',label=title,action=action)
+def speed_template(holder):
+    button(holder,'speed',0,0,'speedMenu.show()','Playback speed')
+    label(holder,'$R',12,17,72,'small',CYAN,focus='false',alignment='center')
+toolbar_template(42,96,speed_template)
+teletextmenu=ET.SubElement(theme,'PopupMenu',id='teletextMenu')
+for title,action in [('Toggle teletext','vlc.teletextToggle()'),('Previous page','vlc.teletextPrevious()'),('Next page','vlc.teletextNext()'),('Toggle transparency','vlc.teletextTransparency()')]:
+    ET.SubElement(teletextmenu,'MenuItem',label=title,action=action)
+toolbar_button(38,'teletext',48,'teletextMenu.show()','Teletext (requires a teletext track)')
+def disc_template(holder):
+    for name,x,action in [('dvdprev',0,'dvd.previousChapter()'),('dvdmenu',44,'dvd.rootMenu()'),('dvdnext',92,'dvd.nextChapter()')]:
+        button(holder,name,x,0,action,'DVD navigation')
+toolbar_template(37,136,disc_template)
+toolbar_template(32,12,lambda holder: None)
+toolbar_template(64,10,lambda holder: None)
+toolbar_template(65,24,lambda holder: None)
+toolbar_template(33,220,lambda holder: ET.SubElement(holder,'Slider',x='0',y='16',points='(0,8),(210,8)',up='knob_up',over='knob_over',down='knob_down',value='time'))
+
+tokens=[]
+for token in fullscreen_toolbar.split(';'):
+    if not token: continue
+    match=re.fullmatch(r'(\d+)(?:-\d+)?',token)
+    if not match or match[1] not in templates:
+        raise ValueError('Unsupported fullscreen toolbar control: '+token)
+    tokens.append(match[1])
+fullwidth=max(900,40+sum(templates[token]['width']+4 for token in tokens))
+im,d=canvas(900,112);rounded(d,(0,0,899,111),'#151c27',10,'#34475a');save('fullbg',im)
+full=ET.SubElement(theme,'Window',id='fullscreenController',position='South',ymargin='3%')
+fl=ET.SubElement(full,'Layout',id='fullLayoutV2',width=str(fullwidth),height='112',minwidth='700',maxwidth='16384')
+image(fl,'fullbg',0,0,fullwidth,112,resize='scale',rightbottom='righttop',action='move')
+image(fl,'track',20,19,fullwidth-40,4,resize='scale',rightbottom='righttop')
+ET.SubElement(fl,'Slider',id='fsc_seek',x='20',y='13',points=f'(0,8),({fullwidth-40},8)',up='knob_up',over='knob_over',down='knob_down',value='time',rightbottom='righttop',tooltiptext='$T / $D')
+x=20; right=False
+for index,token in enumerate(tokens):
+    spec=templates[token]
+    for child_index,xml in enumerate(spec['controls']):
+        control=ET.fromstring(xml)
+        control.set('id',f'fsc_{token}_{index}_{child_index}')
+        control.set('x',str(x+int(control.get('x','0'))))
+        control.set('y',str(46+int(control.get('y','0'))))
+        if right:
+            control.set('lefttop','righttop');control.set('rightbottom','righttop')
+        fl.append(control)
+    if token=='65': right=True
+    x+=spec['width']+4
+toolbar_metadata={'version':2,'toolbar':fullscreen_toolbar,'templates':templates}
+(out/'fullscreen-controls.json').write_text(json.dumps(toolbar_metadata,indent=2),encoding='utf-8')
 
 # A single atlas keeps startup fast: Skins2 opens and decodes each Bitmap.
 atlas_width = 2048
@@ -289,6 +370,7 @@ with zipfile.ZipFile(out/'aurora-dark.vlt','w',zipfile.ZIP_DEFLATED) as z:
     for file in sorted(assets.glob('*')):
         if file.suffix in ['.png','.xml']: z.write(file,file.name)
     z.write(FONT,'FreeSans.ttf')
+    z.write(out/'fullscreen-controls.json','fullscreen-controls.json')
 
 # New desktop artwork keeps VLC's cone as the recognizable app identity.
 im,d=canvas(256,256);rounded(d,(4,4,252,252),'#121b2a',52,'#304a63',2)

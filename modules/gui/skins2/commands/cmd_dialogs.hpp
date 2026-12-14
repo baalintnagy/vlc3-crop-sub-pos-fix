@@ -52,6 +52,7 @@ DEFC( Disc,               showDisc( true ) )
 DEFC( Net,                showNet( true ) )
 DEFC( Messages,           showMessages() )
 DEFC( Prefs,              showPrefs() )
+DEFC( Extended,           showExtended() )
 DEFC( FileInfo,           showFileInfo() )
 
 DEFC( Add,                showFile( false ) )

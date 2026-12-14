@@ -6,16 +6,16 @@ param(
 $ErrorActionPreference = 'Stop'
 $PackageDirectory = [IO.Path]::GetFullPath($PackageDirectory)
 $DeploymentPath = [IO.Path]::GetFullPath($DeploymentPath)
-foreach ($requiredFile in @('vlc.exe', 'libvlccore.dll', 'skins\aurora-dark.vlt', 'aurora-dark.ico')) {
+foreach ($requiredFile in @('vlc.exe', 'libvlccore.dll', 'skins\aurora-dark.vlt', 'aurora-dark.ico', 'Sync-AuroraToolbar.ps1')) {
     if (!(Test-Path -LiteralPath (Join-Path $PackageDirectory $requiredFile))) {
         throw "Missing package file: $requiredFile. Extract the complete ZIP first."
     }
 }
+$running = @(Get-Process -Name vlc -ErrorAction SilentlyContinue | Where-Object {
+    $_.Path -eq (Join-Path $DeploymentPath 'vlc.exe')
+})
+if ($running.Count) { throw 'Close this crop-fix deployment before updating it. Other VLC installations can stay open.' }
 if ($PackageDirectory -ne $DeploymentPath) {
-    $running = @(Get-Process -Name vlc -ErrorAction SilentlyContinue | Where-Object {
-        $_.Path -eq (Join-Path $DeploymentPath 'vlc.exe')
-    })
-    if ($running.Count) { throw 'Close this crop-fix deployment before updating it. Other VLC installations can stay open.' }
     New-Item -ItemType Directory -Force -Path $DeploymentPath | Out-Null
     foreach ($item in Get-ChildItem -LiteralPath $PackageDirectory -Force) {
         # Retain this deployment's preferences, including first-run consent.
@@ -29,6 +29,7 @@ $configPath = Join-Path $portableDirectory 'vlcrc'
 if (!(Test-Path -LiteralPath $configPath)) {
     [IO.File]::WriteAllText($configPath, "# Portable crop-fix preferences.`nintf=qt`nqt-dark-palette=1`none-instance=0`none-instance-when-started-from-file=0`nqt-video-autoresize=0`n", [Text.UTF8Encoding]::new($false))
 }
+& (Join-Path $DeploymentPath 'Sync-AuroraToolbar.ps1') -SkinPath (Join-Path $DeploymentPath 'skins\aurora-dark.vlt') -QtSettingsPath (Join-Path $portableDirectory 'vlc\vlc-qt-interface.ini')
 & (Join-Path $DeploymentPath 'vlc-cache-gen.exe') (Join-Path $DeploymentPath 'plugins')
 if ($LASTEXITCODE -ne 0) { throw "Plugin-cache generation failed: $LASTEXITCODE" }
 $desktopDirectory = [Environment]::GetFolderPath('Desktop')
