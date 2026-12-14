@@ -37,8 +37,8 @@ New-Item -ItemType Directory -Force -Path $startMenuDirectory | Out-Null
 $shell = New-Object -ComObject WScript.Shell
 $commonArguments = '--no-one-instance --no-one-instance-when-started-from-file --qt-dark-palette'
 $shortcuts = @(
-    @{Name='VLC 3.0.24 Crop Fix'; Arguments="$commonArguments --intf=qt"; Icon='vlc.ico'; Description='VLC 3.0.24 crop subtitle fix - original layout, native dark palette'},
-    @{Name='VLC Aurora Dark'; Arguments=($commonArguments + ' --intf=skins2 --skins2-last="' + (Join-Path $DeploymentPath 'skins\aurora-dark.vlt') + '"'); Icon='aurora-dark.ico'; Description='VLC 3.0.24 crop subtitle fix - Aurora Dark skin and hover lighting'}
+    @{Name='VLC 3.0.24 Crop Fix'; Arguments="$commonArguments --intf=qt"; Icon='vlc.exe'; Description='VLC 3.0.24 crop subtitle fix - original layout, native dark palette'},
+    @{Name='VLC Aurora Dark'; Arguments=($commonArguments + ' --intf=skins2 --skins2-last="' + (Join-Path $DeploymentPath 'skins\aurora-dark.vlt') + '"'); Icon='vlc.exe'; Description='VLC 3.0.24 crop subtitle fix - Aurora Dark skin and hover lighting'}
 )
 foreach ($directory in @($desktopDirectory, $startMenuDirectory)) {
     foreach ($definition in $shortcuts) {
