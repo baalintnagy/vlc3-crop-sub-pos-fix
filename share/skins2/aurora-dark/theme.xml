@@ -44,7 +44,7 @@
     <MenuItem label="Media information..." action="dialogs.fileInfo()" />
   </PopupMenu>
   <Window id="main" x="150" y="100" dragdrop="true" playondrop="true">
-    <Layout id="mainLayout" width="1100" height="730" minwidth="900" minheight="600" maxwidth="16384" maxheight="16384">
+    <Layout id="mainLayout" width="1100" height="730" minwidth="900" minheight="600">
       <Image image="titlebar" x="0" y="0" width="1100" height="34" resize="scale" rightbottom="righttop" action="move" action2="main.maximize()" />
       <Image image="menubar" x="0" y="34" width="1100" height="30" resize="scale" rightbottom="righttop" />
       <Image image="stage" x="0" y="64" width="1100" height="528" resize="scale" rightbottom="rightbottom" action="move" action2="vlc.fullscreen()" />
@@ -75,7 +75,7 @@
       <Button id="mainLayout_next" up="next_up" over="next_over" down="next_down" x="152" y="643" action="playlist.next()" tooltiptext="Next" lefttop="leftbottom" rightbottom="leftbottom" />
       <Button id="mainLayout_fullscreen" up="fullscreen_up" over="fullscreen_over" down="fullscreen_down" x="210" y="643" action="vlc.fullscreen()" tooltiptext="Fullscreen" lefttop="leftbottom" rightbottom="leftbottom" />
       <Button id="mainLayout_playlist" up="playlist_up" over="playlist_over" down="playlist_down" x="254" y="643" action="queue.show()" tooltiptext="Playlist" lefttop="leftbottom" rightbottom="leftbottom" />
-      <Button id="mainLayout_settings" up="settings_up" over="settings_over" down="settings_down" x="298" y="643" action="dialogs.extended()" tooltiptext="Settings" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Button id="mainLayout_settings" up="settings_up" over="settings_over" down="settings_down" x="298" y="643" action="dialogs.prefs()" tooltiptext="Settings" lefttop="leftbottom" rightbottom="leftbottom" />
       <Button id="mainLayout_open" up="open_up" over="open_over" down="open_down" x="342" y="643" action="dialogs.fileSimple()" tooltiptext="Open" lefttop="leftbottom" rightbottom="leftbottom" />
       <Checkbox x="400" y="643" state="playlist.isLoop" up1="repeat_up" over1="repeat_over" down1="repeat_down" up2="repeat_active_up" over2="repeat_active_over" down2="repeat_active_down" action1="playlist.setLoop(true)" action2="playlist.setLoop(false)" tooltiptext1="Repeat playlist" tooltiptext2="Repeat playlist" lefttop="leftbottom" rightbottom="leftbottom" />
       <Checkbox x="444" y="643" state="playlist.isRandom" up1="shuffle_up" over1="shuffle_over" down1="shuffle_down" up2="shuffle_active_up" over2="shuffle_active_over" down2="shuffle_active_down" action1="playlist.setRandom(true)" action2="playlist.setRandom(false)" tooltiptext1="Shuffle" tooltiptext2="Shuffle" lefttop="leftbottom" rightbottom="leftbottom" />
@@ -99,187 +99,113 @@
       <Text text="Double-click a track to play" x="126" y="463" width="340" font="small" color="#8995a8" />
     </Layout>
   </Window>
-  <PopupMenu id="speedMenu">
-    <MenuItem label="Slower (fine)" action="vlc.action(rate-slower-fine)" />
-    <MenuItem label="Slower" action="vlc.slower()" />
-    <MenuItem label="Normal speed (1x)" action="vlc.action(rate-normal)" />
-    <MenuItem label="Faster" action="vlc.faster()" />
-    <MenuItem label="Faster (fine)" action="vlc.action(rate-faster-fine)" />
-  </PopupMenu>
-  <PopupMenu id="teletextMenu">
-    <MenuItem label="Toggle teletext" action="vlc.teletextToggle()" />
-    <MenuItem label="Previous page" action="vlc.teletextPrevious()" />
-    <MenuItem label="Next page" action="vlc.teletextNext()" />
-    <MenuItem label="Toggle transparency" action="vlc.teletextTransparency()" />
-  </PopupMenu>
-  <Window id="fullscreenController" position="South" ymargin="3%">
-    <Layout id="fullLayoutV2" width="1328" height="112" minwidth="700" maxwidth="16384">
-      <Image image="fullbg" x="0" y="0" width="1328" height="112" resize="scale" rightbottom="righttop" action="move" />
-      <Image image="track" x="20" y="19" width="1288" height="4" resize="scale" rightbottom="righttop" />
-      <Slider id="fsc_seek" x="20" y="13" points="(0,8),(1288,8)" up="knob_up" over="knob_over" down="knob_down" value="time" rightbottom="righttop" tooltiptext="$T / $D" />
-      <Checkbox x="20" y="46" state="vlc.isPlaying" up1="play_up" over1="play_over" down1="play_down" up2="pause_up" over2="pause_over" down2="pause_down" action1="vlc.play()" action2="vlc.pause()" tooltiptext1="Play / pause" tooltiptext2="Play / pause" id="fsc_0_0_0" />
-      <Button id="fsc_3_2_0" up="previous_up" over="previous_over" down="previous_down" x="82" y="46" action="playlist.previous()" tooltiptext="Previous" />
-      <Button id="fsc_1_3_0" up="stop_up" over="stop_over" down="stop_down" x="130" y="46" action="vlc.stop()" tooltiptext="Stop" />
-      <Button id="fsc_4_4_0" up="next_up" over="next_over" down="next_down" x="178" y="46" action="playlist.next()" tooltiptext="Next" />
-      <Button id="fsc_37_6_0" up="dvdprev_up" over="dvdprev_over" down="dvdprev_down" x="240" y="46" action="dvd.previousChapter()" tooltiptext="DVD navigation" />
-      <Button id="fsc_37_6_1" up="dvdmenu_up" over="dvdmenu_over" down="dvdmenu_down" x="284" y="46" action="dvd.rootMenu()" tooltiptext="DVD navigation" />
-      <Button id="fsc_37_6_2" up="dvdnext_up" over="dvdnext_over" down="dvdnext_down" x="332" y="46" action="dvd.nextChapter()" tooltiptext="DVD navigation" />
-      <Button id="fsc_9_7_0" up="settings_up" over="settings_over" down="settings_down" x="380" y="46" action="dialogs.extended()" tooltiptext="Effects and filters" />
-      <Button id="fsc_42_9_0" up="speed_up" over="speed_over" down="speed_down" x="442" y="46" action="speedMenu.show()" tooltiptext="Playback speed" />
-      <Text text="$R" x="454" y="63" width="72" font="small" color="#68dcf5" focus="false" alignment="center" id="fsc_42_9_1" />
-      <Button id="fsc_11_10_0" up="snapshot_up" over="snapshot_over" down="snapshot_down" x="542" y="46" action="vlc.snapshot()" tooltiptext="Take snapshot" />
-      <Button id="fsc_10_13_0" up="playlist_up" over="playlist_over" down="playlist_down" x="622" y="46" action="queue.show()" tooltiptext="Playlist" />
-      <Button id="fsc_38_14_0" up="teletext_up" over="teletext_over" down="teletext_down" x="670" y="46" action="teletextMenu.show()" tooltiptext="Teletext (requires a teletext track)" />
-      <Button id="fsc_8_16_0" up="fullscreen_up" over="fullscreen_over" down="fullscreen_down" x="736" y="46" action="vlc.fullscreen()" tooltiptext="Exit fullscreen" />
-      <Button id="fsc_25_18_0" up="dock_up" over="dock_over" down="dock_down" x="812" y="46" action="fullscreenController.toggleDocked()" tooltiptext="Dock / undock toolbar" lefttop="righttop" rightbottom="righttop" />
-      <Checkbox x="864" y="46" state="vlc.isMute" up1="volume_up" over1="volume_over" down1="volume_down" up2="mute_up" over2="mute_over" down2="mute_down" action1="vlc.mute()" action2="vlc.mute()" tooltiptext1="Mute / unmute" tooltiptext2="Mute / unmute" id="fsc_35_19_0" lefttop="righttop" rightbottom="righttop" />
-      <Image image="track" x="912" y="68" width="106" height="4" resize="scale" id="fsc_35_19_1" lefttop="righttop" rightbottom="righttop" />
-      <Slider x="912" y="62" points="(0,8),(106,8)" up="knob_up" over="knob_over" down="knob_down" value="volume" tooltiptext="Volume: $V%" id="fsc_35_19_2" lefttop="righttop" rightbottom="righttop" />
-      <Text text="$V%" x="1030" y="63" width="50" font="body" color="#8995a8" focus="false" id="fsc_35_19_3" lefttop="righttop" rightbottom="righttop" />
-      <Text text="$T / $D" x="1088" y="63" width="116" font="body" color="#dce4ef" focus="false" id="fsc_34_20_0" lefttop="righttop" rightbottom="righttop" />
-      <Button id="fsc_42_21_0" up="speed_up" over="speed_over" down="speed_down" x="1208" y="46" action="speedMenu.show()" tooltiptext="Playback speed" lefttop="righttop" rightbottom="righttop" />
-      <Text text="$R" x="1220" y="63" width="72" font="small" color="#68dcf5" focus="false" alignment="center" id="fsc_42_21_1" lefttop="righttop" rightbottom="righttop" />
+  <Window id="fullscreenController" visible="false" position="South" ymargin="3%">
+    <Layout id="fullLayout" width="650" height="90">
+      <Image image="fullbg" x="0" y="0" width="650" height="90" />
+      <Image image="track" x="20" y="19" width="610" height="4" resize="scale" />
+      <Slider x="20" y="13" points="(0,8),(610,8)" up="knob_up" over="knob_over" down="knob_down" value="time" />
+      <Checkbox x="18" y="36" state="vlc.isPlaying" up1="play_up" over1="play_over" down1="play_down" up2="pause_up" over2="pause_over" down2="pause_down" action1="vlc.play()" action2="vlc.pause()" tooltiptext1="Play / pause" tooltiptext2="Play / pause" />
+      <Button id="fullLayout_previous" up="previous_up" over="previous_over" down="previous_down" x="70" y="36" action="playlist.previous()" tooltiptext="Previous" />
+      <Button id="fullLayout_next" up="next_up" over="next_over" down="next_down" x="114" y="36" action="playlist.next()" tooltiptext="Next" />
+      <Text text="$T / $D" x="184" y="54" width="300" font="body" color="#dce4ef" />
+      <Button id="fullLayout_volume" up="volume_up" over="volume_over" down="volume_down" x="542" y="36" action="vlc.mute()" tooltiptext="Mute" />
+      <Button id="fullLayout_fullscreen" up="fullscreen_up" over="fullscreen_over" down="fullscreen_down" x="590" y="36" action="vlc.fullscreen()" tooltiptext="Exit fullscreen" />
     </Layout>
   </Window>
   <Bitmap id="atlas" file="atlas.png" alphacolor="#ff00ff">
-    <SubBitmap id="titlebar" x="276" y="754" width="1100" height="34" />
-    <SubBitmap id="menubar" x="0" y="798" width="1100" height="30" />
+    <SubBitmap id="titlebar" x="0" y="710" width="1100" height="34" />
+    <SubBitmap id="menubar" x="0" y="744" width="1100" height="30" />
     <SubBitmap id="stage" x="0" y="0" width="1100" height="528" />
     <SubBitmap id="controls" x="0" y="528" width="1100" height="138" />
-    <SubBitmap id="brand" x="1080" y="828" width="16" height="16" />
+    <SubBitmap id="brand" x="1080" y="774" width="16" height="16" />
     <SubBitmap id="idle" x="1600" y="0" width="250" height="185" />
-    <SubBitmap id="play_up" x="2000" y="528" width="44" height="44" />
-    <SubBitmap id="play_over" x="0" y="666" width="44" height="44" />
-    <SubBitmap id="play_down" x="44" y="666" width="44" height="44" />
-    <SubBitmap id="pause_up" x="88" y="666" width="44" height="44" />
-    <SubBitmap id="pause_over" x="132" y="666" width="44" height="44" />
-    <SubBitmap id="pause_down" x="176" y="666" width="44" height="44" />
-    <SubBitmap id="previous_up" x="220" y="666" width="44" height="44" />
-    <SubBitmap id="previous_over" x="264" y="666" width="44" height="44" />
-    <SubBitmap id="previous_down" x="308" y="666" width="44" height="44" />
-    <SubBitmap id="next_up" x="352" y="666" width="44" height="44" />
-    <SubBitmap id="next_over" x="396" y="666" width="44" height="44" />
-    <SubBitmap id="next_down" x="440" y="666" width="44" height="44" />
-    <SubBitmap id="stop_up" x="484" y="666" width="44" height="44" />
-    <SubBitmap id="stop_over" x="528" y="666" width="44" height="44" />
-    <SubBitmap id="stop_down" x="572" y="666" width="44" height="44" />
-    <SubBitmap id="open_up" x="616" y="666" width="44" height="44" />
-    <SubBitmap id="open_over" x="660" y="666" width="44" height="44" />
-    <SubBitmap id="open_down" x="704" y="666" width="44" height="44" />
-    <SubBitmap id="playlist_up" x="748" y="666" width="44" height="44" />
-    <SubBitmap id="playlist_over" x="792" y="666" width="44" height="44" />
-    <SubBitmap id="playlist_down" x="836" y="666" width="44" height="44" />
-    <SubBitmap id="settings_up" x="880" y="666" width="44" height="44" />
-    <SubBitmap id="settings_over" x="924" y="666" width="44" height="44" />
-    <SubBitmap id="settings_down" x="968" y="666" width="44" height="44" />
-    <SubBitmap id="fullscreen_up" x="1012" y="666" width="44" height="44" />
-    <SubBitmap id="fullscreen_over" x="1056" y="666" width="44" height="44" />
-    <SubBitmap id="fullscreen_down" x="1100" y="666" width="44" height="44" />
-    <SubBitmap id="volume_up" x="1144" y="666" width="44" height="44" />
-    <SubBitmap id="volume_over" x="1188" y="666" width="44" height="44" />
-    <SubBitmap id="volume_down" x="1232" y="666" width="44" height="44" />
-    <SubBitmap id="mute_up" x="1276" y="666" width="44" height="44" />
-    <SubBitmap id="mute_over" x="1320" y="666" width="44" height="44" />
-    <SubBitmap id="mute_down" x="1364" y="666" width="44" height="44" />
-    <SubBitmap id="shuffle_up" x="1408" y="666" width="44" height="44" />
-    <SubBitmap id="shuffle_over" x="1452" y="666" width="44" height="44" />
-    <SubBitmap id="shuffle_down" x="1496" y="666" width="44" height="44" />
-    <SubBitmap id="repeat_up" x="1540" y="666" width="44" height="44" />
-    <SubBitmap id="repeat_over" x="1584" y="666" width="44" height="44" />
-    <SubBitmap id="repeat_down" x="1628" y="666" width="44" height="44" />
-    <SubBitmap id="shuffle_active_up" x="1672" y="666" width="44" height="44" />
-    <SubBitmap id="shuffle_active_over" x="1716" y="666" width="44" height="44" />
-    <SubBitmap id="shuffle_active_down" x="1760" y="666" width="44" height="44" />
-    <SubBitmap id="repeat_active_up" x="1804" y="666" width="44" height="44" />
-    <SubBitmap id="repeat_active_over" x="1848" y="666" width="44" height="44" />
-    <SubBitmap id="repeat_active_down" x="1892" y="666" width="44" height="44" />
-    <SubBitmap id="playlist_active_up" x="1936" y="666" width="44" height="44" />
-    <SubBitmap id="playlist_active_over" x="1980" y="666" width="44" height="44" />
-    <SubBitmap id="playlist_active_down" x="0" y="710" width="44" height="44" />
-    <SubBitmap id="snapshot_up" x="44" y="710" width="48" height="44" />
-    <SubBitmap id="snapshot_over" x="92" y="710" width="48" height="44" />
-    <SubBitmap id="snapshot_down" x="140" y="710" width="48" height="44" />
-    <SubBitmap id="record_up" x="188" y="710" width="48" height="44" />
-    <SubBitmap id="record_over" x="236" y="710" width="48" height="44" />
-    <SubBitmap id="record_down" x="284" y="710" width="48" height="44" />
-    <SubBitmap id="frame_up" x="332" y="710" width="48" height="44" />
-    <SubBitmap id="frame_over" x="380" y="710" width="48" height="44" />
-    <SubBitmap id="frame_down" x="428" y="710" width="48" height="44" />
-    <SubBitmap id="speed_up" x="476" y="710" width="96" height="44" />
-    <SubBitmap id="speed_over" x="572" y="710" width="96" height="44" />
-    <SubBitmap id="speed_down" x="668" y="710" width="96" height="44" />
-    <SubBitmap id="teletext_up" x="764" y="710" width="48" height="44" />
-    <SubBitmap id="teletext_over" x="812" y="710" width="48" height="44" />
-    <SubBitmap id="teletext_down" x="860" y="710" width="48" height="44" />
-    <SubBitmap id="dock_up" x="908" y="710" width="48" height="44" />
-    <SubBitmap id="dock_over" x="956" y="710" width="48" height="44" />
-    <SubBitmap id="dock_down" x="1004" y="710" width="48" height="44" />
-    <SubBitmap id="slower_up" x="1052" y="710" width="48" height="44" />
-    <SubBitmap id="slower_over" x="1100" y="710" width="48" height="44" />
-    <SubBitmap id="slower_down" x="1148" y="710" width="48" height="44" />
-    <SubBitmap id="faster_up" x="1196" y="710" width="48" height="44" />
-    <SubBitmap id="faster_over" x="1244" y="710" width="48" height="44" />
-    <SubBitmap id="faster_down" x="1292" y="710" width="48" height="44" />
-    <SubBitmap id="back_up" x="1340" y="710" width="48" height="44" />
-    <SubBitmap id="back_over" x="1388" y="710" width="48" height="44" />
-    <SubBitmap id="back_down" x="1436" y="710" width="48" height="44" />
-    <SubBitmap id="forward_up" x="1484" y="710" width="48" height="44" />
-    <SubBitmap id="forward_over" x="1532" y="710" width="48" height="44" />
-    <SubBitmap id="forward_down" x="1580" y="710" width="48" height="44" />
-    <SubBitmap id="info_up" x="1628" y="710" width="48" height="44" />
-    <SubBitmap id="info_over" x="1676" y="710" width="48" height="44" />
-    <SubBitmap id="info_down" x="1724" y="710" width="48" height="44" />
-    <SubBitmap id="menu_up" x="1772" y="710" width="48" height="44" />
-    <SubBitmap id="menu_over" x="1820" y="710" width="48" height="44" />
-    <SubBitmap id="menu_down" x="1868" y="710" width="48" height="44" />
-    <SubBitmap id="dvdprev_up" x="1916" y="710" width="44" height="44" />
-    <SubBitmap id="dvdprev_over" x="1960" y="710" width="44" height="44" />
-    <SubBitmap id="dvdprev_down" x="2004" y="710" width="44" height="44" />
-    <SubBitmap id="dvdmenu_up" x="0" y="754" width="48" height="44" />
-    <SubBitmap id="dvdmenu_over" x="48" y="754" width="48" height="44" />
-    <SubBitmap id="dvdmenu_down" x="96" y="754" width="48" height="44" />
-    <SubBitmap id="dvdnext_up" x="144" y="754" width="44" height="44" />
-    <SubBitmap id="dvdnext_over" x="188" y="754" width="44" height="44" />
-    <SubBitmap id="dvdnext_down" x="232" y="754" width="44" height="44" />
-    <SubBitmap id="close_up" x="1100" y="798" width="40" height="30" />
-    <SubBitmap id="close_over" x="1140" y="798" width="40" height="30" />
-    <SubBitmap id="close_down" x="1180" y="798" width="40" height="30" />
-    <SubBitmap id="minimize_up" x="1220" y="798" width="40" height="30" />
-    <SubBitmap id="minimize_over" x="1260" y="798" width="40" height="30" />
-    <SubBitmap id="minimize_down" x="1300" y="798" width="40" height="30" />
-    <SubBitmap id="maximize_up" x="1340" y="798" width="40" height="30" />
-    <SubBitmap id="maximize_over" x="1380" y="798" width="40" height="30" />
-    <SubBitmap id="maximize_down" x="1420" y="798" width="40" height="30" />
-    <SubBitmap id="knob_up" x="1096" y="828" width="16" height="16" />
-    <SubBitmap id="knob_over" x="1112" y="828" width="16" height="16" />
-    <SubBitmap id="knob_down" x="1128" y="828" width="16" height="16" />
-    <SubBitmap id="track" x="1144" y="828" width="900" height="4" />
-    <SubBitmap id="resize" x="1060" y="828" width="20" height="20" />
-    <SubBitmap id="labelMedia_up" x="1460" y="798" width="64" height="28" />
-    <SubBitmap id="labelMedia_over" x="1524" y="798" width="64" height="28" />
-    <SubBitmap id="labelMedia_down" x="1588" y="798" width="64" height="28" />
-    <SubBitmap id="labelPlayback_up" x="1652" y="798" width="84" height="28" />
-    <SubBitmap id="labelPlayback_over" x="1736" y="798" width="84" height="28" />
-    <SubBitmap id="labelPlayback_down" x="1820" y="798" width="84" height="28" />
-    <SubBitmap id="labelAudio_up" x="1904" y="798" width="64" height="28" />
-    <SubBitmap id="labelAudio_over" x="1968" y="798" width="64" height="28" />
-    <SubBitmap id="labelAudio_down" x="0" y="828" width="64" height="28" />
-    <SubBitmap id="labelVideo_up" x="64" y="828" width="64" height="28" />
-    <SubBitmap id="labelVideo_over" x="128" y="828" width="64" height="28" />
-    <SubBitmap id="labelVideo_down" x="192" y="828" width="64" height="28" />
-    <SubBitmap id="labelSubtitle_up" x="256" y="828" width="76" height="28" />
-    <SubBitmap id="labelSubtitle_over" x="332" y="828" width="76" height="28" />
-    <SubBitmap id="labelSubtitle_down" x="408" y="828" width="76" height="28" />
-    <SubBitmap id="labelTools_up" x="484" y="828" width="64" height="28" />
-    <SubBitmap id="labelTools_over" x="548" y="828" width="64" height="28" />
-    <SubBitmap id="labelTools_down" x="612" y="828" width="64" height="28" />
-    <SubBitmap id="labelView_up" x="676" y="828" width="64" height="28" />
-    <SubBitmap id="labelView_over" x="740" y="828" width="64" height="28" />
-    <SubBitmap id="labelView_down" x="804" y="828" width="64" height="28" />
-    <SubBitmap id="labelHelp_up" x="868" y="828" width="64" height="28" />
-    <SubBitmap id="labelHelp_over" x="932" y="828" width="64" height="28" />
-    <SubBitmap id="labelHelp_down" x="996" y="828" width="64" height="28" />
+    <SubBitmap id="play_up" x="1750" y="528" width="44" height="44" />
+    <SubBitmap id="play_over" x="1794" y="528" width="44" height="44" />
+    <SubBitmap id="play_down" x="1838" y="528" width="44" height="44" />
+    <SubBitmap id="pause_up" x="1882" y="528" width="44" height="44" />
+    <SubBitmap id="pause_over" x="1926" y="528" width="44" height="44" />
+    <SubBitmap id="pause_down" x="1970" y="528" width="44" height="44" />
+    <SubBitmap id="previous_up" x="0" y="666" width="44" height="44" />
+    <SubBitmap id="previous_over" x="44" y="666" width="44" height="44" />
+    <SubBitmap id="previous_down" x="88" y="666" width="44" height="44" />
+    <SubBitmap id="next_up" x="132" y="666" width="44" height="44" />
+    <SubBitmap id="next_over" x="176" y="666" width="44" height="44" />
+    <SubBitmap id="next_down" x="220" y="666" width="44" height="44" />
+    <SubBitmap id="stop_up" x="264" y="666" width="44" height="44" />
+    <SubBitmap id="stop_over" x="308" y="666" width="44" height="44" />
+    <SubBitmap id="stop_down" x="352" y="666" width="44" height="44" />
+    <SubBitmap id="open_up" x="396" y="666" width="44" height="44" />
+    <SubBitmap id="open_over" x="440" y="666" width="44" height="44" />
+    <SubBitmap id="open_down" x="484" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_up" x="528" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_over" x="572" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_down" x="616" y="666" width="44" height="44" />
+    <SubBitmap id="settings_up" x="660" y="666" width="44" height="44" />
+    <SubBitmap id="settings_over" x="704" y="666" width="44" height="44" />
+    <SubBitmap id="settings_down" x="748" y="666" width="44" height="44" />
+    <SubBitmap id="fullscreen_up" x="792" y="666" width="44" height="44" />
+    <SubBitmap id="fullscreen_over" x="836" y="666" width="44" height="44" />
+    <SubBitmap id="fullscreen_down" x="880" y="666" width="44" height="44" />
+    <SubBitmap id="volume_up" x="924" y="666" width="44" height="44" />
+    <SubBitmap id="volume_over" x="968" y="666" width="44" height="44" />
+    <SubBitmap id="volume_down" x="1012" y="666" width="44" height="44" />
+    <SubBitmap id="mute_up" x="1056" y="666" width="44" height="44" />
+    <SubBitmap id="mute_over" x="1100" y="666" width="44" height="44" />
+    <SubBitmap id="mute_down" x="1144" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_up" x="1188" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_over" x="1232" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_down" x="1276" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_up" x="1320" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_over" x="1364" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_down" x="1408" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_active_up" x="1452" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_active_over" x="1496" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_active_down" x="1540" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_active_up" x="1584" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_active_over" x="1628" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_active_down" x="1672" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_active_up" x="1716" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_active_over" x="1760" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_active_down" x="1804" y="666" width="44" height="44" />
+    <SubBitmap id="close_up" x="1100" y="744" width="40" height="30" />
+    <SubBitmap id="close_over" x="1140" y="744" width="40" height="30" />
+    <SubBitmap id="close_down" x="1180" y="744" width="40" height="30" />
+    <SubBitmap id="minimize_up" x="1220" y="744" width="40" height="30" />
+    <SubBitmap id="minimize_over" x="1260" y="744" width="40" height="30" />
+    <SubBitmap id="minimize_down" x="1300" y="744" width="40" height="30" />
+    <SubBitmap id="maximize_up" x="1340" y="744" width="40" height="30" />
+    <SubBitmap id="maximize_over" x="1380" y="744" width="40" height="30" />
+    <SubBitmap id="maximize_down" x="1420" y="744" width="40" height="30" />
+    <SubBitmap id="knob_up" x="1096" y="774" width="16" height="16" />
+    <SubBitmap id="knob_over" x="1112" y="774" width="16" height="16" />
+    <SubBitmap id="knob_down" x="1128" y="774" width="16" height="16" />
+    <SubBitmap id="track" x="1144" y="774" width="900" height="4" />
+    <SubBitmap id="resize" x="1060" y="774" width="20" height="20" />
+    <SubBitmap id="labelMedia_up" x="1460" y="744" width="64" height="28" />
+    <SubBitmap id="labelMedia_over" x="1524" y="744" width="64" height="28" />
+    <SubBitmap id="labelMedia_down" x="1588" y="744" width="64" height="28" />
+    <SubBitmap id="labelPlayback_up" x="1652" y="744" width="84" height="28" />
+    <SubBitmap id="labelPlayback_over" x="1736" y="744" width="84" height="28" />
+    <SubBitmap id="labelPlayback_down" x="1820" y="744" width="84" height="28" />
+    <SubBitmap id="labelAudio_up" x="1904" y="744" width="64" height="28" />
+    <SubBitmap id="labelAudio_over" x="1968" y="744" width="64" height="28" />
+    <SubBitmap id="labelAudio_down" x="0" y="774" width="64" height="28" />
+    <SubBitmap id="labelVideo_up" x="64" y="774" width="64" height="28" />
+    <SubBitmap id="labelVideo_over" x="128" y="774" width="64" height="28" />
+    <SubBitmap id="labelVideo_down" x="192" y="774" width="64" height="28" />
+    <SubBitmap id="labelSubtitle_up" x="256" y="774" width="76" height="28" />
+    <SubBitmap id="labelSubtitle_over" x="332" y="774" width="76" height="28" />
+    <SubBitmap id="labelSubtitle_down" x="408" y="774" width="76" height="28" />
+    <SubBitmap id="labelTools_up" x="484" y="774" width="64" height="28" />
+    <SubBitmap id="labelTools_over" x="548" y="774" width="64" height="28" />
+    <SubBitmap id="labelTools_down" x="612" y="774" width="64" height="28" />
+    <SubBitmap id="labelView_up" x="676" y="774" width="64" height="28" />
+    <SubBitmap id="labelView_over" x="740" y="774" width="64" height="28" />
+    <SubBitmap id="labelView_down" x="804" y="774" width="64" height="28" />
+    <SubBitmap id="labelHelp_up" x="868" y="774" width="64" height="28" />
+    <SubBitmap id="labelHelp_over" x="932" y="774" width="64" height="28" />
+    <SubBitmap id="labelHelp_down" x="996" y="774" width="64" height="28" />
     <SubBitmap id="queuebg" x="1100" y="0" width="500" height="500" />
-    <SubBitmap id="fullbg" x="1100" y="528" width="900" height="112" />
+    <SubBitmap id="fullbg" x="1100" y="528" width="650" height="90" />
   </Bitmap>
 </Theme>

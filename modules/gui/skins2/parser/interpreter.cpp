@@ -44,71 +44,6 @@
 #include "../src/vlcproc.hpp"
 
 #include <new>
-#include <vlc_actions.h>
-#include <vlc_input.h>
-#include "../src/vout_manager.hpp"
-
-class CmdToolbarAction: public CmdGeneric
-{
-public:
-    CmdToolbarAction(intf_thread_t *intf, vlc_action_id_t action)
-        : CmdGeneric(intf), m_action(action) {}
-    void execute() { var_SetInteger(getIntf()->obj.libvlc, "key-action", m_action); }
-private:
-    vlc_action_id_t m_action;
-};
-
-class CmdToolbarDock: public CmdGeneric
-{
-public:
-    CmdToolbarDock(intf_thread_t *intf): CmdGeneric(intf) {}
-    void execute() {
-        FscWindow *window = VoutManager::instance(getIntf())->getFscWindow();
-        if(window) window->toggleDocked();
-    }
-};
-
-class CmdToolbarTeletext: public CmdGeneric
-{
-public:
-    CmdToolbarTeletext(intf_thread_t *intf, int operation)
-        : CmdGeneric(intf), m_operation(operation) {}
-    void execute() {
-        input_thread_t *input = playlist_CurrentInput(getPL());
-        if(!input) return;
-        const int es = var_GetInteger(input, "teletext-es");
-        if(m_operation == 0) {
-            vlc_value_t values, names;
-            if(!var_Change(input, "teletext-es", VLC_VAR_GETCHOICES, &values, &names)) {
-                int selected = -1;
-                for(int i = 0; i < values.p_list->i_count; ++i) {
-                    if(values.p_list->p_values[i].i_int < 0) continue;
-                    if(selected < 0) selected = i;
-                    const char *description = names.p_list->p_values[i].psz_string;
-                    if(description && !strcmp(description, "100")) { selected = i; break; }
-                }
-                if(selected >= 0)
-                    var_SetInteger(input, "spu-es", es >= 0 ? -1 : values.p_list->p_values[selected].i_int);
-                var_FreeList(&values, &names);
-            }
-        } else if(es >= 0) {
-            vlc_object_t *decoder = NULL;
-            if(!input_GetEsObjects(input, es, &decoder, NULL, NULL) && decoder) {
-                if(m_operation == 2)
-                    var_ToggleBool(decoder, "vbi-opaque");
-                else {
-                    const int page = var_GetInteger(decoder, "vbi-page");
-                    var_SetInteger(decoder, "vbi-page", __MAX(100, __MIN(899, page + m_operation)));
-                }
-                vlc_object_release(decoder);
-            }
-        }
-        vlc_object_release(input);
-    }
-private:
-    int m_operation;
-};
-
 
 
 Interpreter::Interpreter( intf_thread_t *pIntf ): SkinObject( pIntf )
@@ -129,12 +64,6 @@ Interpreter::Interpreter( intf_thread_t *pIntf ): SkinObject( pIntf )
     REGISTER_CMD( "dialogs.playlist()", CmdDlgPlaylist )
     REGISTER_CMD( "dialogs.messages()", CmdDlgMessages )
     REGISTER_CMD( "dialogs.prefs()", CmdDlgPrefs )
-    REGISTER_CMD( "dialogs.extended()", CmdDlgExtended )
-    REGISTER_CMD( "fullscreenController.toggleDocked()", CmdToolbarDock )
-    REGISTER_CMD1( "vlc.teletextToggle()", CmdToolbarTeletext, 0 )
-    REGISTER_CMD1( "vlc.teletextNext()", CmdToolbarTeletext, 1 )
-    REGISTER_CMD1( "vlc.teletextPrevious()", CmdToolbarTeletext, -1 )
-    REGISTER_CMD1( "vlc.teletextTransparency()", CmdToolbarTeletext, 2 )
     REGISTER_CMD( "dialogs.fileInfo()", CmdDlgFileInfo )
     REGISTER_CMD( "dialogs.streamingWizard()", CmdDlgStreamingWizard )
 
@@ -223,16 +152,7 @@ CmdGeneric *Interpreter::parseAction( const std::string &rAction, Theme *pTheme 
 
     CmdGeneric *pCommand = NULL;
 
-    if(rAction.find(';') == std::string::npos &&
-       rAction.compare(0, 11, "vlc.action(") == 0 &&
-       rAction.size() > 12 && rAction[rAction.size()-1] == ')')
-    {
-        const std::string name = rAction.substr(11, rAction.size()-12);
-        vlc_action_id_t action = vlc_actions_get_id(("key-" + name).c_str());
-        if(action != ACTIONID_NONE)
-            pCommand = new CmdToolbarAction(getIntf(), action);
-    }
-    else if( rAction.find( ";" ) != std::string::npos )
+    if( rAction.find( ";" ) != std::string::npos )
     {
         // Several actions are defined...
         std::list<CmdGeneric *> actionList;

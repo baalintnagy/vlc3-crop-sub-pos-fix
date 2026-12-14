@@ -151,7 +151,6 @@ libskins2_plugin_la_SOURCES = \
 	gui/skins2/src/top_window.hpp \
 	gui/skins2/src/fsc_window.cpp \
 	gui/skins2/src/fsc_window.hpp \
-	gui/skins2/src/fsc_interaction.hpp \
 	gui/skins2/src/var_manager.cpp \
 	gui/skins2/src/var_manager.hpp \
 	gui/skins2/src/vlcproc.cpp \

@@ -25,9 +25,6 @@
 #include "os_factory.hpp"
 #include "os_timer.hpp"
 #include "vlcproc.hpp"
-#include "generic_layout.hpp"
-#include "../events/evt_mouse.hpp"
-#include "../events/evt_motion.hpp"
 
 /**
  * Fading out is computed in the following way:
@@ -49,8 +46,6 @@ FscWindow::FscWindow( intf_thread_t *pIntf, int left, int top,
     TopWindow( pIntf, left, top, rWindowManager, dragDrop,
                playOnDrop, false, GenericWindow::FscWindow ),
     m_pTimer( NULL ), m_count( 0 ),
-    m_docked(false), m_screenX(0), m_screenY(0),
-    m_screenWidth(0), m_screenHeight(0), m_compactWidth(0),
     m_cmdFscHide( this )
 {
     (void)visible;
@@ -90,7 +85,7 @@ FscWindow::~FscWindow()
 void FscWindow::onMouseMoved( )
 {
     VarBool &rFullscreen = VlcProc::instance( getIntf() )->getFullscreenVar();
-    if( rFullscreen.get() && !m_interaction.busy() )
+    if( rFullscreen.get()  )
     {
         show();
         if( m_count < FSC_COUNT - FSC_COUNT2 )
@@ -106,8 +101,6 @@ void FscWindow::onMouseMoved( )
 
 void FscWindow::onTimerExpired()
 {
-    if( m_interaction.busy() )
-        return;
     if( m_count )
     {
         if( m_count < FSC_COUNT - FSC_COUNT2 )
@@ -122,49 +115,34 @@ void FscWindow::onTimerExpired()
 }
 
 
-void FscWindow::pauseFade()
+void FscWindow::processEvent( EvtMotion &rEvtMotion )
 {
-    m_pTimer->stop();
-    m_count = 0;
-    setOpacity(m_opacity);
+    if( m_count )
+    {
+        m_pTimer->stop();
+        m_count = 0;
+        setOpacity( m_opacity );
+    }
+
+    TopWindow::processEvent( rEvtMotion  );
 }
 
-void FscWindow::restartFade()
+
+void FscWindow::processEvent( EvtLeave &rEvtLeave )
 {
+    if( m_count )
+    {
+        m_pTimer->stop();
+        m_count = 0;
+    }
+
     m_count = FSC_COUNT;
-    setOpacity(m_opacity);
-    m_pTimer->start(m_delay, false);
+    setOpacity( m_opacity );
+    m_pTimer->start( m_delay, false );
+
+    TopWindow::processEvent( rEvtLeave  );
 }
 
-void FscWindow::processEvent( EvtMotion &event )
-{
-    const bool inside = event.getXPos() >= getLeft() &&
-        event.getXPos() < getLeft() + getWidth() &&
-        event.getYPos() >= getTop() && event.getYPos() < getTop() + getHeight();
-    if(inside) m_interaction.enter(); else m_interaction.leave();
-    if(m_interaction.busy()) pauseFade(); else restartFade();
-    TopWindow::processEvent(event);
-}
-
-void FscWindow::processEvent( EvtMouse &event )
-{
-    const bool inside = event.getXPos() >= 0 && event.getXPos() < getWidth() &&
-        event.getYPos() >= 0 && event.getYPos() < getHeight();
-    if(inside) m_interaction.enter(); else m_interaction.leave();
-    m_interaction.button(event.getAction() != EvtMouse::kUp);
-    pauseFade();
-    TopWindow::processEvent(event);
-    if(!m_interaction.busy())
-        restartFade();
-}
-
-void FscWindow::processEvent( EvtLeave &event )
-{
-    m_interaction.leave();
-    if(!m_interaction.busy())
-        restartFade();
-    TopWindow::processEvent(event);
-}
 
 void FscWindow::onUpdate( Subject<VarBool> &rVariable, void *arg  )
 {
@@ -195,7 +173,6 @@ void FscWindow::innerShow()
 
 void FscWindow::innerHide()
 {
-    m_interaction.reset();
     m_pTimer->stop();
     m_count = 0;
 
@@ -207,31 +184,13 @@ void FscWindow::moveTo( int x, int y, int width, int height )
 {
     // relocate the fs controller
     // (centered horizontally and lowered vertically with a 3% margin)
-    m_screenX = x; m_screenY = y;
-    m_screenWidth = width; m_screenHeight = height;
-    if(!m_compactWidth)
-        m_compactWidth = getWidth();
-    GenericLayout &layout = const_cast<GenericLayout&>(getActiveLayout());
-    const int available = __MAX(1, width - 32);
-    const int desired = m_docked ? available : __MIN(m_compactWidth, available);
-    layout.resize(desired, layout.getHeight());
-    resize(desired, layout.getHeight());
-    if(isVisible()) layout.refreshAll();
-    move(x + (width - getWidth()) / 2,
-         y + height - getHeight() - height * 3 / 100);
-
+    int x_fsc = x + ( width - getWidth() ) / 2;
+    int y_fsc = y + height - getHeight() - height * 3 / 100;
+    move( x_fsc, y_fsc );
 }
 
 
 void FscWindow::CmdFscHide::execute()
 {
     m_pParent->onTimerExpired();
-}
-
-void FscWindow::toggleDocked()
-{
-    m_docked = !m_docked;
-    if(m_screenWidth > 0)
-        moveTo(m_screenX, m_screenY, m_screenWidth, m_screenHeight);
-    pauseFade();
 }
