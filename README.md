@@ -19,8 +19,7 @@ their final rendered width and the actual visible output width.
 This is a portable build; it does not install over the official VLC package.
 
 1. Open the repository's **Releases** page.
-2. Use `vlc-3.0.24-crop-subtitle-fix-win64.zip` from the local build artifacts
-   or download the matching package from Releases when published.
+2. Download `vlc-3.0.24-crop-subtitle-fix-win64.zip` from the latest release.
 3. Close other VLC 3 or VLC 4 windows while testing, so the media is not handed
    to an already-running VLC process.
 4. Extract the complete ZIP to a new folder. Do not run VLC from inside the
@@ -38,6 +37,28 @@ set the shortcut target to:
 
 The rebuilt core DLL is not code-signed. Windows may therefore show a SmartScreen
 warning. Verify the release checksum before running it.
+
+## Dark interfaces and desktop deployment
+
+The release includes two interface options:
+
+- **VLC 3.0.24 Crop Fix** uses VLC's native Qt dark palette and retains the
+  complete default layout.
+- **VLC Aurora Dark** uses the included custom Skins2 theme: charcoal surfaces,
+  cyan hover lighting, orange playback controls, a playlist window, and
+  fullscreen controls in the familiar VLC arrangement.
+
+After extracting the complete ZIP, run `Install-Desktop.ps1` to copy the build
+into `%LOCALAPPDATA%\Programs\VLC-3.0.24-CropFix` and create Desktop and Start
+menu shortcuts for both interfaces. Settings are isolated in the deployment's
+`portable` folder. Existing portable settings are retained on updates. The
+script does not change file associations or Defender settings.
+
+Aurora Dark is also available as the standalone `aurora-dark.vlt` release
+asset. Its native dialogs and popup menus retain their own styling; its
+Subtitle heading opens VLC's full menu. See
+[the skin notes](share/skins2/aurora-dark/README.md) for source generation,
+controls, validation, and limitations.
 
 ## What changed
 
@@ -82,9 +103,9 @@ libiconv 1.17, and update checking through VLC 3.0.24's pinned libgcrypt 1.12.2
 and libgpg-error 1.61 dependencies. It uses the official 3.0.24 plugin set;
 only `libvlccore.dll` and the regenerated plugin cache are replaced.
 
-These synthetic tests exercise subtitle rendering and centering. Playback
-with affected real-world media and the normal Windows display outputs still
-needs manual confirmation.
+These synthetic tests exercise subtitle rendering and centering. Aurora Dark
+also passed an unattended Direct3D11 playback test on Windows. Interactive
+verification of all skin controls and affected real-world media is pending.
 
 ## Scope and limitations
 

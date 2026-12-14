@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE Theme PUBLIC "-//VideoLAN//DTD VLC Skins V2.0//EN" "skin.dtd">
+<Theme version="2.0" tooltipfont="defaultfont" magnet="12">
+  <ThemeInfo name="Aurora Dark" author="VLC crop subtitle fix contributors" />
+  <Font id="body" file="FreeSans.ttf" size="12" />
+  <Font id="small" file="FreeSans.ttf" size="11" />
+  <Font id="title" file="FreeSans.ttf" size="13" />
+  <PopupMenu id="menuMedia">
+    <MenuItem label="Open file..." action="dialogs.fileSimple()" />
+    <MenuItem label="Open multiple files..." action="dialogs.file()" />
+    <MenuItem label="Open folder..." action="dialogs.directory()" />
+    <MenuItem label="Open disc..." action="dialogs.disc()" />
+    <MenuItem label="Open network stream..." action="dialogs.net()" />
+    <MenuSeparator />
+    <MenuItem label="Quit" action="vlc.quit()" />
+  </PopupMenu>
+  <PopupMenu id="menuPlayback">
+    <MenuItem label="Play" action="vlc.play()" />
+    <MenuItem label="Pause" action="vlc.pause()" />
+    <MenuItem label="Stop" action="vlc.stop()" />
+    <MenuItem label="Previous" action="playlist.previous()" />
+    <MenuItem label="Next" action="playlist.next()" />
+    <MenuSeparator />
+    <MenuItem label="Faster" action="vlc.faster()" />
+    <MenuItem label="Slower" action="vlc.slower()" />
+  </PopupMenu>
+  <PopupMenu id="menuTools">
+    <MenuItem label="Preferences..." action="dialogs.prefs()" />
+    <MenuItem label="Media information..." action="dialogs.fileInfo()" />
+    <MenuItem label="Messages..." action="dialogs.messages()" />
+    <MenuSeparator />
+    <MenuItem label="Change skin..." action="dialogs.changeSkin()" />
+  </PopupMenu>
+  <PopupMenu id="menuView">
+    <MenuItem label="Show playlist" action="queue.show()" />
+    <MenuItem label="Fullscreen" action="vlc.fullscreen()" />
+    <MenuItem label="Maximize" action="main.maximize()" />
+    <MenuItem label="Restore window" action="main.unmaximize()" />
+  </PopupMenu>
+  <PopupMenu id="menuHelp">
+    <MenuItem label="Aurora Dark - VLC 3.0.24" action="none" />
+    <MenuItem label="Crop subtitle position fix" action="none" />
+    <MenuSeparator />
+    <MenuItem label="Media information..." action="dialogs.fileInfo()" />
+  </PopupMenu>
+  <Window id="main" x="150" y="100" dragdrop="true" playondrop="true">
+    <Layout id="mainLayout" width="1100" height="730" minwidth="900" minheight="600">
+      <Image image="titlebar" x="0" y="0" width="1100" height="34" resize="scale" rightbottom="righttop" action="move" action2="main.maximize()" />
+      <Image image="menubar" x="0" y="34" width="1100" height="30" resize="scale" rightbottom="righttop" />
+      <Image image="stage" x="0" y="64" width="1100" height="528" resize="scale" rightbottom="rightbottom" action="move" action2="vlc.fullscreen()" />
+      <Image image="controls" x="0" y="592" width="1100" height="138" resize="scale" lefttop="leftbottom" rightbottom="rightbottom" />
+      <Image image="brand" x="13" y="9" width="16" height="16" />
+      <Text text="VLC media player" x="38" y="10" width="280" font="title" color="#dce4ef" />
+      <Text text="AURORA DARK" x="440" y="11" width="160" font="small" color="#7f95ad" />
+      <Button id="mainLayout_minimize" up="minimize_up" over="minimize_over" down="minimize_down" x="974" y="2" action="vlc.minimize()" tooltiptext="Minimize" lefttop="righttop" rightbottom="righttop" />
+      <Button id="mainLayout_maximize" up="maximize_up" over="maximize_over" down="maximize_down" x="1014" y="2" action="main.maximize()" tooltiptext="Maximize (View &gt; Restore to restore)" lefttop="righttop" rightbottom="righttop" />
+      <Button id="mainLayout_close" up="close_up" over="close_over" down="close_down" x="1054" y="2" action="vlc.quit()" tooltiptext="Close" lefttop="righttop" rightbottom="righttop" />
+      <Button id="mainLayout_labelMedia" up="labelMedia_up" over="labelMedia_over" down="labelMedia_down" x="8" y="35" action="menuMedia.show()" tooltiptext="Media" />
+      <Button id="mainLayout_labelPlayback" up="labelPlayback_up" over="labelPlayback_over" down="labelPlayback_down" x="72" y="35" action="menuPlayback.show()" tooltiptext="Playback" />
+      <Button id="mainLayout_labelAudio" up="labelAudio_up" over="labelAudio_over" down="labelAudio_down" x="156" y="35" action="dialogs.audioPopup()" tooltiptext="Audio" />
+      <Button id="mainLayout_labelVideo" up="labelVideo_up" over="labelVideo_over" down="labelVideo_down" x="220" y="35" action="dialogs.videoPopup()" tooltiptext="Video" />
+      <Button id="mainLayout_labelSubtitle" up="labelSubtitle_up" over="labelSubtitle_over" down="labelSubtitle_down" x="284" y="35" action="dialogs.popup()" tooltiptext="Full VLC menu, including subtitle track selection" />
+      <Button id="mainLayout_labelTools" up="labelTools_up" over="labelTools_over" down="labelTools_down" x="360" y="35" action="menuTools.show()" tooltiptext="Tools" />
+      <Button id="mainLayout_labelView" up="labelView_up" over="labelView_over" down="labelView_down" x="424" y="35" action="menuView.show()" tooltiptext="View" />
+      <Button id="mainLayout_labelHelp" up="labelHelp_up" over="labelHelp_over" down="labelHelp_down" x="488" y="35" action="menuHelp.show()" tooltiptext="Help" />
+      <Image image="idle" x="425" y="225" width="250" height="185" visible="vlc.isStopped" xkeepratio="true" ykeepratio="true" />
+      <Video id="video" x="1" y="64" width="1098" height="528" rightbottom="rightbottom" autoresize="false" visible="not vlc.isStopped" />
+      <Text text="$T" x="20" y="607" width="74" font="body" color="#8995a8" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Text text="$D" x="1010" y="607" width="70" font="body" color="#8995a8" alignment="right" lefttop="rightbottom" rightbottom="rightbottom" />
+      <Image image="track" x="100" y="615" width="900" height="4" resize="scale" lefttop="leftbottom" rightbottom="rightbottom" />
+      <Slider id="seek" x="100" y="609" points="(0,8),(900,8)" up="knob_up" over="knob_over" down="knob_down" value="time" tooltiptext="$T / $D" lefttop="leftbottom" rightbottom="rightbottom" />
+      <Checkbox x="14" y="643" state="vlc.isPlaying" up1="play_up" over1="play_over" down1="play_down" up2="pause_up" over2="pause_over" down2="pause_down" action1="vlc.play()" action2="vlc.pause()" tooltiptext1="Play / pause" tooltiptext2="Play / pause" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Button id="mainLayout_previous" up="previous_up" over="previous_over" down="previous_down" x="64" y="643" action="playlist.previous()" tooltiptext="Previous" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Button id="mainLayout_stop" up="stop_up" over="stop_over" down="stop_down" x="108" y="643" action="vlc.stop()" tooltiptext="Stop" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Button id="mainLayout_next" up="next_up" over="next_over" down="next_down" x="152" y="643" action="playlist.next()" tooltiptext="Next" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Button id="mainLayout_fullscreen" up="fullscreen_up" over="fullscreen_over" down="fullscreen_down" x="210" y="643" action="vlc.fullscreen()" tooltiptext="Fullscreen" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Button id="mainLayout_playlist" up="playlist_up" over="playlist_over" down="playlist_down" x="254" y="643" action="queue.show()" tooltiptext="Playlist" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Button id="mainLayout_settings" up="settings_up" over="settings_over" down="settings_down" x="298" y="643" action="dialogs.prefs()" tooltiptext="Settings" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Button id="mainLayout_open" up="open_up" over="open_over" down="open_down" x="342" y="643" action="dialogs.fileSimple()" tooltiptext="Open" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Checkbox x="400" y="643" state="playlist.isLoop" up1="repeat_up" over1="repeat_over" down1="repeat_down" up2="repeat_active_up" over2="repeat_active_over" down2="repeat_active_down" action1="playlist.setLoop(true)" action2="playlist.setLoop(false)" tooltiptext1="Repeat playlist" tooltiptext2="Repeat playlist" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Checkbox x="444" y="643" state="playlist.isRandom" up1="shuffle_up" over1="shuffle_over" down1="shuffle_down" up2="shuffle_active_up" over2="shuffle_active_over" down2="shuffle_active_down" action1="playlist.setRandom(true)" action2="playlist.setRandom(false)" tooltiptext1="Shuffle" tooltiptext2="Shuffle" lefttop="leftbottom" rightbottom="leftbottom" />
+      <Checkbox x="840" y="643" state="vlc.isMute" up1="volume_up" over1="volume_over" down1="volume_down" up2="mute_up" over2="mute_over" down2="mute_down" action1="vlc.mute()" action2="vlc.mute()" tooltiptext1="Mute / unmute" tooltiptext2="Mute / unmute" lefttop="rightbottom" rightbottom="rightbottom" />
+      <Image image="track" x="890" y="665" width="130" height="4" resize="scale" lefttop="rightbottom" rightbottom="rightbottom" />
+      <Slider id="volumeSlider" x="890" y="659" points="(0,8),(130,8)" up="knob_up" over="knob_over" down="knob_down" value="volume" tooltiptext="Volume: $V%" lefttop="rightbottom" rightbottom="rightbottom" />
+      <Text text="$V%" x="1030" y="660" width="50" font="body" color="#8995a8" alignment="right" lefttop="rightbottom" rightbottom="rightbottom" />
+      <Text text="$N" x="16" y="713" width="720" font="small" color="#8995a8" lefttop="leftbottom" rightbottom="rightbottom" />
+      <Text text="3.0.24  /  CROP FIX" x="870" y="713" width="208" font="small" color="#647b91" alignment="right" lefttop="rightbottom" rightbottom="rightbottom" />
+      <Image image="resize" x="1080" y="710" width="20" height="20" lefttop="rightbottom" rightbottom="rightbottom" action="resizeSE" />
+    </Layout>
+  </Window>
+  <Window id="queue" visible="false" x="260" y="180">
+    <Layout id="queueLayout" width="500" height="500">
+      <Image image="queuebg" x="0" y="0" width="500" height="500" action="move" />
+      <Text text="Playlist" x="18" y="18" width="400" font="title" color="#dce4ef" />
+      <Button id="queueLayout_close" up="close_up" over="close_over" down="close_down" x="456" y="5" action="queue.hide()" tooltiptext="Close playlist" />
+      <Playtree id="queueTree" x="12" y="48" width="476" height="384" font="body" fgcolor="#dce4ef" playcolor="#68dcf5" bgcolor1="#111721" bgcolor2="#151c27" selcolor="#284656" flat="false" />
+      <Button id="queueLayout_open" up="open_up" over="open_over" down="open_down" x="12" y="446" action="playlist.add()" tooltiptext="Add media" />
+      <Button id="queueLayout_play" up="play_up" over="play_over" down="play_down" x="62" y="446" action="vlc.play()" tooltiptext="Play selected item" />
+      <Text text="Double-click a track to play" x="126" y="463" width="340" font="small" color="#8995a8" />
+    </Layout>
+  </Window>
+  <Window id="fullscreenController" visible="false" position="South" ymargin="3%">
+    <Layout id="fullLayout" width="650" height="90">
+      <Image image="fullbg" x="0" y="0" width="650" height="90" />
+      <Image image="track" x="20" y="19" width="610" height="4" resize="scale" />
+      <Slider x="20" y="13" points="(0,8),(610,8)" up="knob_up" over="knob_over" down="knob_down" value="time" />
+      <Checkbox x="18" y="36" state="vlc.isPlaying" up1="play_up" over1="play_over" down1="play_down" up2="pause_up" over2="pause_over" down2="pause_down" action1="vlc.play()" action2="vlc.pause()" tooltiptext1="Play / pause" tooltiptext2="Play / pause" />
+      <Button id="fullLayout_previous" up="previous_up" over="previous_over" down="previous_down" x="70" y="36" action="playlist.previous()" tooltiptext="Previous" />
+      <Button id="fullLayout_next" up="next_up" over="next_over" down="next_down" x="114" y="36" action="playlist.next()" tooltiptext="Next" />
+      <Text text="$T / $D" x="184" y="54" width="300" font="body" color="#dce4ef" />
+      <Button id="fullLayout_volume" up="volume_up" over="volume_over" down="volume_down" x="542" y="36" action="vlc.mute()" tooltiptext="Mute" />
+      <Button id="fullLayout_fullscreen" up="fullscreen_up" over="fullscreen_over" down="fullscreen_down" x="590" y="36" action="vlc.fullscreen()" tooltiptext="Exit fullscreen" />
+    </Layout>
+  </Window>
+  <Bitmap id="atlas" file="atlas.png" alphacolor="#ff00ff">
+    <SubBitmap id="titlebar" x="0" y="710" width="1100" height="34" />
+    <SubBitmap id="menubar" x="0" y="744" width="1100" height="30" />
+    <SubBitmap id="stage" x="0" y="0" width="1100" height="528" />
+    <SubBitmap id="controls" x="0" y="528" width="1100" height="138" />
+    <SubBitmap id="brand" x="1080" y="774" width="16" height="16" />
+    <SubBitmap id="idle" x="1600" y="0" width="250" height="185" />
+    <SubBitmap id="play_up" x="1750" y="528" width="44" height="44" />
+    <SubBitmap id="play_over" x="1794" y="528" width="44" height="44" />
+    <SubBitmap id="play_down" x="1838" y="528" width="44" height="44" />
+    <SubBitmap id="pause_up" x="1882" y="528" width="44" height="44" />
+    <SubBitmap id="pause_over" x="1926" y="528" width="44" height="44" />
+    <SubBitmap id="pause_down" x="1970" y="528" width="44" height="44" />
+    <SubBitmap id="previous_up" x="0" y="666" width="44" height="44" />
+    <SubBitmap id="previous_over" x="44" y="666" width="44" height="44" />
+    <SubBitmap id="previous_down" x="88" y="666" width="44" height="44" />
+    <SubBitmap id="next_up" x="132" y="666" width="44" height="44" />
+    <SubBitmap id="next_over" x="176" y="666" width="44" height="44" />
+    <SubBitmap id="next_down" x="220" y="666" width="44" height="44" />
+    <SubBitmap id="stop_up" x="264" y="666" width="44" height="44" />
+    <SubBitmap id="stop_over" x="308" y="666" width="44" height="44" />
+    <SubBitmap id="stop_down" x="352" y="666" width="44" height="44" />
+    <SubBitmap id="open_up" x="396" y="666" width="44" height="44" />
+    <SubBitmap id="open_over" x="440" y="666" width="44" height="44" />
+    <SubBitmap id="open_down" x="484" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_up" x="528" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_over" x="572" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_down" x="616" y="666" width="44" height="44" />
+    <SubBitmap id="settings_up" x="660" y="666" width="44" height="44" />
+    <SubBitmap id="settings_over" x="704" y="666" width="44" height="44" />
+    <SubBitmap id="settings_down" x="748" y="666" width="44" height="44" />
+    <SubBitmap id="fullscreen_up" x="792" y="666" width="44" height="44" />
+    <SubBitmap id="fullscreen_over" x="836" y="666" width="44" height="44" />
+    <SubBitmap id="fullscreen_down" x="880" y="666" width="44" height="44" />
+    <SubBitmap id="volume_up" x="924" y="666" width="44" height="44" />
+    <SubBitmap id="volume_over" x="968" y="666" width="44" height="44" />
+    <SubBitmap id="volume_down" x="1012" y="666" width="44" height="44" />
+    <SubBitmap id="mute_up" x="1056" y="666" width="44" height="44" />
+    <SubBitmap id="mute_over" x="1100" y="666" width="44" height="44" />
+    <SubBitmap id="mute_down" x="1144" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_up" x="1188" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_over" x="1232" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_down" x="1276" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_up" x="1320" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_over" x="1364" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_down" x="1408" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_active_up" x="1452" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_active_over" x="1496" y="666" width="44" height="44" />
+    <SubBitmap id="shuffle_active_down" x="1540" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_active_up" x="1584" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_active_over" x="1628" y="666" width="44" height="44" />
+    <SubBitmap id="repeat_active_down" x="1672" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_active_up" x="1716" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_active_over" x="1760" y="666" width="44" height="44" />
+    <SubBitmap id="playlist_active_down" x="1804" y="666" width="44" height="44" />
+    <SubBitmap id="close_up" x="1100" y="744" width="40" height="30" />
+    <SubBitmap id="close_over" x="1140" y="744" width="40" height="30" />
+    <SubBitmap id="close_down" x="1180" y="744" width="40" height="30" />
+    <SubBitmap id="minimize_up" x="1220" y="744" width="40" height="30" />
+    <SubBitmap id="minimize_over" x="1260" y="744" width="40" height="30" />
+    <SubBitmap id="minimize_down" x="1300" y="744" width="40" height="30" />
+    <SubBitmap id="maximize_up" x="1340" y="744" width="40" height="30" />
+    <SubBitmap id="maximize_over" x="1380" y="744" width="40" height="30" />
+    <SubBitmap id="maximize_down" x="1420" y="744" width="40" height="30" />
+    <SubBitmap id="knob_up" x="1096" y="774" width="16" height="16" />
+    <SubBitmap id="knob_over" x="1112" y="774" width="16" height="16" />
+    <SubBitmap id="knob_down" x="1128" y="774" width="16" height="16" />
+    <SubBitmap id="track" x="1144" y="774" width="900" height="4" />
+    <SubBitmap id="resize" x="1060" y="774" width="20" height="20" />
+    <SubBitmap id="labelMedia_up" x="1460" y="744" width="64" height="28" />
+    <SubBitmap id="labelMedia_over" x="1524" y="744" width="64" height="28" />
+    <SubBitmap id="labelMedia_down" x="1588" y="744" width="64" height="28" />
+    <SubBitmap id="labelPlayback_up" x="1652" y="744" width="84" height="28" />
+    <SubBitmap id="labelPlayback_over" x="1736" y="744" width="84" height="28" />
+    <SubBitmap id="labelPlayback_down" x="1820" y="744" width="84" height="28" />
+    <SubBitmap id="labelAudio_up" x="1904" y="744" width="64" height="28" />
+    <SubBitmap id="labelAudio_over" x="1968" y="744" width="64" height="28" />
+    <SubBitmap id="labelAudio_down" x="0" y="774" width="64" height="28" />
+    <SubBitmap id="labelVideo_up" x="64" y="774" width="64" height="28" />
+    <SubBitmap id="labelVideo_over" x="128" y="774" width="64" height="28" />
+    <SubBitmap id="labelVideo_down" x="192" y="774" width="64" height="28" />
+    <SubBitmap id="labelSubtitle_up" x="256" y="774" width="76" height="28" />
+    <SubBitmap id="labelSubtitle_over" x="332" y="774" width="76" height="28" />
+    <SubBitmap id="labelSubtitle_down" x="408" y="774" width="76" height="28" />
+    <SubBitmap id="labelTools_up" x="484" y="774" width="64" height="28" />
+    <SubBitmap id="labelTools_over" x="548" y="774" width="64" height="28" />
+    <SubBitmap id="labelTools_down" x="612" y="774" width="64" height="28" />
+    <SubBitmap id="labelView_up" x="676" y="774" width="64" height="28" />
+    <SubBitmap id="labelView_over" x="740" y="774" width="64" height="28" />
+    <SubBitmap id="labelView_down" x="804" y="774" width="64" height="28" />
+    <SubBitmap id="labelHelp_up" x="868" y="774" width="64" height="28" />
+    <SubBitmap id="labelHelp_over" x="932" y="774" width="64" height="28" />
+    <SubBitmap id="labelHelp_down" x="996" y="774" width="64" height="28" />
+    <SubBitmap id="queuebg" x="1100" y="0" width="500" height="500" />
+    <SubBitmap id="fullbg" x="1100" y="528" width="650" height="90" />
+  </Bitmap>
+</Theme>
