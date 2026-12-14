@@ -95,4 +95,4 @@ foreach ($directory in @($desktop,$startMenu)) {
         $shortcut.Save()
     }
 }
-[ordered]@{deployment=$DeploymentPath;interface='Native VLC Qt';style='Fusion dark';settings=$portable;shortcutsUpdated=$true;published=$false}|ConvertTo-Json|Write-Output
+[ordered]@{deployment=$DeploymentPath;interface='Native VLC Qt';style='Fusion dark';settings=$portable;shortcutsUpdated=$true}|ConvertTo-Json|Write-Output
